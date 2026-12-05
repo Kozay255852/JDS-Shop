@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>JDS - Car Accessories Online Shop (MAGWAY)</title>
+  <style>
+    /* =====================================================================
+       CORE RESET & DESIGN TOKENS (100% Self-Contained, Zero CDN Dependencies)
+       ===================================================================== */
+    :root {
+      --jds-orange: #FF5A00;
+      --jds-orange-dark: #E04E00;
+      --jds-orange-soft: #FFF1E8;
+      --jds-slate: #2D333B;
+      --jds-slate-mid: #3A4149;
+      --bg-main: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --text-main: #1E232A;
+      --text-muted: #5C6672;
+      --border-color: #DCE1E7;
+      --green: #10B981;
+      --green-soft: #ECFDF5;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --rose: #EF4444;
+      --rose-soft: #FEF2F2;
+      --radius: 14px;
+      --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: rgba(255, 90, 0, 0.18);
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Pyidaungsu", "Myanmar Text", "Noto Sans Myanmar", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* =====================================================================
+       LAYOUT: FIXED LEFT SIDEBAR (DESKTOP) + STICKY BOTTOM NAV (MOBILE)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 265px;
+      background: var(--jds-slate);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 20;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-brand {
+      padding: 18px 16px;
+      background: #232830;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .logo-box {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .logo-box img {
+      max-height: 54px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FF8A4C;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background: var(--jds-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(255, 90, 0, 0.35);
+    }
+
+    .nav-badge {
+      background: rgba(0, 0, 0, 0.28);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      font-size: 11px;
+      color: #94A3B8;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 265px;
+      padding: 20px 24px 40px;
+      max-width: 100%;
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none;
+      background: var(--jds-slate);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .mobile-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-logo-pill {
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-logo-pill img {
+      height: 30px;
+      width: auto;
+    }
+
+    .mobile-title-wrap {
+      min-width: 0;
+    }
+
+    .mobile-title-wrap h1 {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-title-wrap span {
+      font-size: 10px;
+      color: #FF8A4C;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      display: block;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--jds-slate);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      z-index: 30;
+      padding: 4px 2px;
+    }
+
+    .bottom-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      padding: 6px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .bnav-btn .b-icon {
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .bnav-btn.active {
+      background: var(--jds-orange);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 920px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-header {
+        display: flex;
+      }
+      .bottom-nav {
+        display: block;
+      }
+      .main-area {
+        margin-left: 0;
+        padding: 14px 12px 86px;
+      }
+    }
+
+    /* =====================================================================
+       PAGE SECTIONS, CARDS, BUTTONS & FORMS
+       ===================================================================== */
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--jds-slate);
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--jds-orange);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(255, 90, 0, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--jds-orange-dark);
+    }
+
+    .btn-dark {
+      background: var(--jds-slate);
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background: #1E232A;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .btn-green:hover {
+      background: #059669;
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #FFFFFF;
+    }
+
+    .btn-rose:hover {
+      background: #DC2626;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--jds-slate);
+      border-color: var(--border-color);
+    }
+
+    .btn-outline:hover {
+      background: #F8FAFC;
+      border-color: #B8C1CC;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--jds-slate-mid);
+    }
+
+    .kpi-card.orange::before { background: var(--jds-orange); }
+    .kpi-card.green::before { background: var(--green); }
+    .kpi-card.amber::before { background: var(--amber); }
+    .kpi-card.rose::before { background: var(--rose); }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--jds-slate);
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-card.green .kpi-value { color: #059669; }
+    .kpi-card.amber .kpi-value { color: #D97706; }
+    .kpi-card.orange .kpi-value { color: var(--jds-orange); }
+    .kpi-card.rose .kpi-value { color: #DC2626; }
+
+    .kpi-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Card Containers */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #EEF1F5;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--jds-slate);
+    }
+
+    /* Filter Tabs & Search */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-btn.active {
+      background: var(--jds-slate);
+      color: #FFFFFF;
+      border-color: var(--jds-slate);
+    }
+
+    .search-input, .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus, .form-control:focus {
+      border-color: var(--jds-orange);
+      box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.14);
+    }
+
+    .search-box-wrap {
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #E5E9F0;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #EEF1F5;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #FAFBFD;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-paid {
+      background: var(--green-soft);
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+
+    .badge-pending {
+      background: var(--amber-soft);
+      color: #B45309;
+      border: 1px solid #FDE68A;
+    }
+
+    .badge-returned {
+      background: var(--rose-soft);
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+
+    .badge-gate {
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .col-span-2 {
+      grid-column: span 2;
+    }
+
+    .col-span-3 {
+      grid-column: span 3;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid, .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .col-span-2, .col-span-3 {
+        grid-column: span 1;
+      }
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--jds-slate);
+      margin-bottom: 5px;
+    }
+
+    /* Cart Items inside Order Modal */
+    .cart-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 2.2fr 0.8fr 1.1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .cart-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .order-summary-strip {
+      background: var(--jds-orange-soft);
+      border: 1px solid #FFD1B8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* =====================================================================
+       MODALS (STRICTLY display:none BY DEFAULT SO NEVER BLOCKING CLICKS!)
+       ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 28, 0.62);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      animation: modalPop 0.16s ease-out;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 440px;
+    }
+
+    @keyframes modalPop {
+      from { transform: translateY(8px) scale(0.98); opacity: 0.7; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--jds-slate);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #FFFFFF;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: #F8FAFC;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast Notification (pointer-events: none on wrapper) */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast-item {
+      background: var(--jds-slate);
+      color: #FFFFFF;
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      border-left: 5px solid var(--jds-orange);
+      pointer-events: auto;
+    }
+
+    .toast-item.success { border-left-color: var(--green); }
+    .toast-item.error { border-left-color: var(--rose); }
+
+    /* Printable Voucher Styling */
+    .voucher-sheet {
+      border: 2px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 18px;
+      background: #FFFFFF;
+      color: #111827;
+    }
+
+    .voucher-top {
+      text-align: center;
+      border-bottom: 1px dashed #CBD5E1;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .voucher-table {
+      width: 100%;
+      min-width: 0;
+      margin: 10px 0;
+    }
+
+    .voucher-table th, .voucher-table td {
+      padding: 6px 4px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #voucherModal, #voucherModal * {
+        visibility: visible !important;
+      }
+      #voucherModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #voucherModal .modal-dialog {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+/* ===== Premium theme ===== */
+:root{--radius:20px;--bg-main:#0F1218;--bg-card:#1A1F29;--text-main:#EEF1F6;--text-muted:#9AA5B5;--border-color:#2A3240;--jds-slate:#171C25;--jds-slate-mid:#4B5668;--shadow-sm:0 8px 22px rgba(0,0,0,.28)}
+html,body{background:radial-gradient(900px 420px at 85% -80px,rgba(255,90,0,.2),transparent 70%) var(--bg-main);color-scheme:dark}
+.page-title,.card-title,.kpi-value,.form-group label{color:#F8FAFC}
+.btn-primary,.nav-btn.active,.bnav-btn.active,.pill-btn.active{background:linear-gradient(135deg,#FF7A1A,#FF4D00);border-color:transparent;color:#fff}
+.mobile-header,.bottom-nav{background:rgba(18,22,30,.96)}
+.bottom-nav{border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+.bnav-btn.active{border-radius:14px}
+.btn-dark{background:#323C4D}
+.btn-outline,.pill-btn,.search-input,.form-control{background:#222936;color:var(--text-main);border-color:#333D4E}
+.btn-outline:hover{background:#2C3546;border-color:#475569}
+.modal-dialog{background:var(--bg-card)}
+.modal-footer,.cart-box,th{background:#151A23}
+th,td,.card-header{border-color:#2A3240}
+tr:hover td{background:#212836}
+.order-summary-strip{background:rgba(255,90,0,.14);border-color:rgba(255,122,26,.45)}
+.badge-gate{background:#2A3342;color:#CBD5E1;border-color:#3B475A}
+.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi-card.green .kpi-value{color:#34D399}.kpi-card.amber .kpi-value{color:#FBBF24}.kpi-card.orange .kpi-value{color:#FF8A3D}.kpi-card.rose .kpi-value{color:#FB7185}
+.voucher-sheet th{background:#fff;color:#374151}
+.voucher-sheet td{border-color:#E5E7EB}
+.voucher-sheet tr:hover td{background:#fff}
+.hero{background:linear-gradient(135deg,#FF8A1F 0%,#F04A00 55%,#B92F00 100%);border-radius:24px;padding:18px;margin-bottom:18px;color:#fff;box-shadow:0 14px 34px rgba(255,90,0,.3)}
+.hero-nav{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.hero-nav button{width:36px;height:36px;border:0;border-radius:12px;background:rgba(0,0,0,.2);color:#fff;font-size:20px}
+.hero-nav button:disabled{opacity:.3}
+.hero-label{text-align:center;margin-top:12px;font-size:13px}
+.hero-value{text-align:center;font-size:34px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.hero-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hero-split div{background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;font-size:12px}
+.hero-split b{display:block;font-size:17px}
+.hero-note{text-align:center;font-size:11px;margin-top:10px;opacity:.9}
+.gate{position:fixed;inset:0;z-index:150;background:#0F1218;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.gate[hidden]{display:none}
+.gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.net{display:none;background:#92400E;color:#fff;text-align:center;font-size:12px;padding:6px}
+.net.show{display:block}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><form onsubmit="login(event)">
+  <h2>JDS Shop</h2><p id="gateMsg">ချိတ်ဆက်နေပါသည်…</p>
+  <div id="loginFields" hidden style="display:none;flex-direction:column;gap:12px">
+    <input type="email" class="form-control" id="lEmail" placeholder="Email" autocomplete="username" required>
+    <input type="password" class="form-control" id="lPass" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn btn-primary">ဝင်မည်</button>
+  </div>
+  <button type="button" class="btn btn-outline" id="gateRetry" onclick="location.reload()">ပြန်ကြိုးစားမည်</button>
+  <button type="button" class="btn btn-outline" id="gateOut" onclick="logout()" hidden>Account ထွက်မည်</button>
+</form></div>
+<div class="net no-print" id="netBar">⚠️ Server နှင့် မချိတ်ရသေးပါ။ အချက်အလက် အဟောင်း ဖြစ်နိုင်ပြီး ပြင်ဆင်၍ မရနိုင်ပါ</div>
+<div id="toastContainer" class="toast-container"></div>
+<header class="mobile-header">
+  <div class="mobile-brand-row">
+    <div class="mobile-logo-pill" id="mobileLogoContainer"></div>
+    <div class="mobile-title-wrap"><h1 id="mobileShopTitle"></h1><span id="mobileShopSub"></span></div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" onclick="window.openOrderModal()">+ အော်ဒါ</button>
+</header>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-box" id="sidebarLogoContainer"></div>
+    <div class="brand-title" id="sidebarShopTitle"></div>
+    <div class="brand-sub" id="sidebarShopSub"></div>
+  </div>
+  <nav class="sidebar-nav" id="sideNav"></nav>
+  <div class="sidebar-footer">☁️ ဖုန်းနှင့် ကွန်ပျူတာ Sync</div>
+</aside>
+<main class="main-area">
+
+<section class="page-section active" id="page-dashboard">
+  <div class="hero" id="hero"></div>
+  <div class="page-header"><div><div class="page-title">ပင်မစာမျက်နှာ</div><div class="page-subtitle">ဆိုင်အခြေအနေ အကျဉ်းချုပ်</div></div>
+    <button type="button" class="btn btn-primary" onclick="openOrderModal()">+ အော်ဒါအသစ်</button></div>
+  <div class="kpi-grid" id="kpis"></div>
+  <div class="card"><div class="card-header"><div class="card-title">ပစ္စည်းလက်ကျန် နည်းနေသည်များ</div></div><div id="lowStock"></div></div>
+</section>
+
+<section class="page-section" id="page-sales">
+  <div class="page-header"><div class="page-title">အရောင်း &amp; COD စာရင်း</div><button type="button" class="btn btn-primary" onclick="openOrderModal()">+ အော်ဒါအသစ်</button></div>
+  <div class="card">
+    <div class="filter-bar"><div class="tab-pills" id="orderTabs"></div>
+    <div class="search-box-wrap"><input class="search-input" id="orderSearch" placeholder="အမည် / ဖုန်း / ဘောက်ချာနံပါတ် ရှာရန်" oninput="renderOrders()"></div></div>
+    <div id="orderList"></div>
+  </div>
+</section>
+
+<section class="page-section" id="page-products">
+  <div class="page-header"><div class="page-title">ပစ္စည်း &amp; လက်ကျန်</div><button type="button" class="btn btn-primary" onclick="openProduct()">+ ပစ္စည်းအသစ်</button></div>
+  <div class="card"><div id="productList"></div></div>
+</section>
+
+<section class="page-section" id="page-customers">
+  <div class="page-header"><div><div class="page-title">ဝယ်ယူသူများ</div><div class="page-subtitle">အော်ဒါများမှ အလိုအလျောက် စုစည်းထားသည်</div></div></div>
+  <div class="card"><div id="customerList"></div></div>
+</section>
+
+<section class="page-section" id="page-expenses">
+  <div class="page-header"><div class="page-title">အသုံးစရိတ်</div></div>
+  <div class="card"><form id="expenseForm" onsubmit="saveExpense(event)"><div class="form-grid-3">
+    <div class="form-group"><label>ရက်စွဲ</label><input type="date" class="form-control" id="eDate" required></div>
+    <div class="form-group"><label>အကြောင်းအရာ</label><input class="form-control" id="eNote" required></div>
+    <div class="form-group"><label>ငွေပမာဏ (ကျပ်)</label><input type="number" min="1" inputmode="numeric" class="form-control" id="eAmount" required></div>
+  </div><button class="btn btn-primary" style="margin-top:12px">သိမ်းမည်</button></form></div>
+  <div class="card"><div id="expenseList"></div></div>
+</section>
+
+<section class="page-section" id="page-settings">
+  <div class="page-header"><div class="page-title">ဆက်တင်</div></div>
+  <div class="card"><form onsubmit="saveSettings(event)"><div class="form-grid">
+    <div class="form-group"><label>ဆိုင်အမည်</label><input class="form-control" id="sName" required></div>
+    <div class="form-group"><label>မြို့</label><input class="form-control" id="sCity"></div>
+    <div class="form-group"><label>ဖုန်း</label><input class="form-control" id="sPhone" inputmode="tel"></div>
+    <div class="form-group"><label>Logo ပုံ</label><input type="file" accept="image/*" class="form-control" onchange="pickLogo(this)"></div>
+  </div><button class="btn btn-primary" style="margin-top:12px">သိမ်းမည်</button></form></div>
+  <div class="card"><div class="card-header"><div class="card-title">Backup</div></div>
+    <p class="page-subtitle" style="margin-bottom:12px">Data ကို online တွင် သိမ်းထားသည်။ မှားဖျက်မိခြင်းအတွက် Backup ပုံမှန်သိမ်းပါ။ Backup ပြန်သွင်းလျှင် ID တူသော data ကို အစားထိုးပြီး ကျန် data ကို မဖျက်ပါ။</p>
+    <div class="btn-group"><button type="button" class="btn btn-dark" onclick="exportData()">⬇️ Backup သိမ်းမည်</button>
+    <label class="btn btn-outline">⬆️ Backup ပြန်သွင်းမည်<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label><button type="button" class="btn btn-outline" id="uploadLocal" onclick="uploadLocal()" hidden>☁️ ဤစက်ထဲက data ဟောင်းကို တင်မည်</button></div>
+  </div>
+  <div class="card"><p class="page-subtitle" id="who" style="margin-bottom:10px;overflow-wrap:anywhere"></p><button type="button" class="btn btn-rose" onclick="logout()">Account ထွက်မည်</button></div>
+</section>
+</main>
+</div>
+<nav class="bottom-nav"><div class="bottom-nav-grid" id="bottomNav"></div></nav>
+
+<div class="modal-backdrop" id="orderModal"><div class="modal-dialog">
+  <div class="modal-header"><h3>အော်ဒါအသစ်</h3><button type="button" class="modal-close" onclick="closeModal('orderModal')">×</button></div>
+  <form onsubmit="saveOrder(event)"><div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>ဝယ်သူအမည်</label><input class="form-control" id="oName" required></div>
+      <div class="form-group"><label>ဖုန်း</label><input class="form-control" id="oPhone" inputmode="tel"></div>
+      <div class="form-group col-span-2"><label>လိပ်စာ / ကားဂိတ်</label><input class="form-control" id="oAddress"></div>
+      <div class="form-group"><label>ပို့ဆောင်ပုံ</label><select class="form-control" id="oDelivery"><option>Delivery</option><option>ကားဂိတ်</option><option>ဆိုင်လာယူ</option></select></div>
+      <div class="form-group"><label>ငွေချေမှု</label><select class="form-control" id="oStatus"><option value="pending">COD (ငွေမရသေး)</option><option value="paid">ငွေရပြီး</option></select></div>
+    </div>
+    <div class="cart-box"><div id="cartRows"></div><button type="button" class="btn btn-outline btn-sm" onclick="addCartRow()">+ ပစ္စည်းထပ်ထည့်</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>ပို့ခ</label><input type="number" min="0" class="form-control" id="oFee" value="0" oninput="calcTotal()"></div>
+      <div class="form-group"><label>လျှော့ငွေ</label><input type="number" min="0" class="form-control" id="oDiscount" value="0" oninput="calcTotal()"></div>
+    </div>
+    <div class="order-summary-strip"><strong>စုစုပေါင်း</strong><strong id="oTotal">0 ကျပ်</strong></div>
+  </div><div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal('orderModal')">မလုပ်တော့</button><button class="btn btn-primary">သိမ်းမည်</button></div></form>
+</div></div>
+
+<div class="modal-backdrop" id="productModal"><div class="modal-dialog modal-sm">
+  <div class="modal-header"><h3>ပစ္စည်း</h3><button type="button" class="modal-close" onclick="closeModal('productModal')">×</button></div>
+  <form onsubmit="saveProduct(event)"><div class="modal-body"><input type="hidden" id="pId"><div class="form-grid">
+    <div class="form-group col-span-2"><label>ပစ္စည်းအမည်</label><input class="form-control" id="pName" required></div>
+    <div class="form-group"><label>ဝယ်ဈေး</label><input type="number" min="0" class="form-control" id="pCost" required></div>
+    <div class="form-group"><label>ရောင်းဈေး</label><input type="number" min="0" class="form-control" id="pPrice" required></div>
+    <div class="form-group col-span-2"><label>လက်ကျန် အရေအတွက်</label><input type="number" min="0" step="1" class="form-control" id="pStock" required></div>
+  </div></div><div class="modal-footer"><button class="btn btn-primary">သိမ်းမည်</button></div></form>
+</div></div>
+
+<div class="modal-backdrop" id="voucherModal"><div class="modal-dialog modal-sm">
+  <div class="modal-header no-print"><h3>ဘောက်ချာ</h3><button type="button" class="modal-close" onclick="closeModal('voucherModal')">×</button></div>
+  <div class="modal-body"><div class="voucher-sheet" id="voucher"></div></div>
+  <div class="modal-footer no-print"><button type="button" class="btn btn-primary" onclick="printVoucher()">🖨️ Print / PDF</button></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+const firebaseConfig = {
+  apiKey: "AIzaSyDJinPeZnW9LNiccq3O_yGMN0shrS1s0mI",
+  authDomain: "jds-shop-51208.firebaseapp.com",
+  projectId: "jds-shop-51208",
+  storageBucket: "jds-shop-51208.firebasestorage.app",
+  messagingSenderId: "469187345635",
+  appId: "1:469187345635:web:61c2cfc1096eb2df0d59d6",
+  measurementId: "G-FQ5C1MVKVD"
+};
+const KEY='jds_data_v1';
+const blank=()=>({shop:{name:'JDS - Car Accessories Online Shop',city:'MAGWAY',phone:'',logo:''},products:[],orders:[],expenses:[],seq:0});
+let db=blank(), filter='all', monthOffset=0;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Math.round(n||0).toLocaleString('en-US')+' ကျပ်';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const num=id=>Math.max(0,Number($(id).value)||0);
+const STATUS={pending:['COD စောင့်ဆဲ','badge-pending'],paid:['ငွေရပြီး','badge-paid'],returned:['ပြန်ပို့','badge-returned']};
+const PAGES=[['dashboard','🏠','ပင်မ','ပင်မစာမျက်နှာ'],['sales','🛒','အရောင်း','အရောင်း & COD စာရင်း'],['products','📦','ပစ္စည်း','ပစ္စည်း & လက်ကျန်'],['customers','👥','ဝယ်သူ','ဝယ်ယူသူများ'],['expenses','💸','စရိတ်','အသုံးစရိတ်'],['settings','⚙️','ဆက်တင်','ဆက်တင်']];
+
+function toast(msg,type='success'){const t=document.createElement('div');t.className='toast-item '+type;t.textContent=msg;$('toastContainer').appendChild(t);setTimeout(()=>t.remove(),2800);}
+let fs=null,auth=null,root=null,unsubs=[],busy=false;
+const COLS=['products','orders','expenses'];
+const ref=(c,id)=>root.collection(c).doc(id);
+const fail=m=>{const e=new Error(m);e.user=true;throw e;};
+async function run(task,done){
+  if(busy)return false;busy=true;
+  try{await task();if(done)toast(done);return true;}
+  catch(e){console.error(e);toast(e.user?e.message:e.code==='permission-denied'?'ခွင့်ပြုချက် မရှိပါ (Rules / UID စစ်ပါ)':'မသိမ်းနိုင်ပါ။ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ','error');return false;}
+  finally{busy=false;}
+}
+// transaction: needs the server, so two devices cannot oversell or reuse a voucher number
+const tx=fn=>fs.runTransaction(fn);
+async function readProducts(t,items){
+  const m={};
+  for(const id of new Set(items.map(i=>i.pid))){const d=await t.get(ref('products',id));if(d.exists)m[id]=d.data();}
+  return m;
+}
+function writeStock(t,m){Object.keys(m).forEach(id=>t.update(ref('products',id),{stock:m[id].stock}));}
+function gate(msg,showLogin){
+  $('gate').hidden=false;$('gateMsg').textContent=msg;
+  $('loginFields').style.display=showLogin?'flex':'none';$('loginFields').hidden=!showLogin;
+  $('gateRetry').hidden=showLogin;$('gateOut').hidden=showLogin||!(auth&&auth.currentUser);
+}
+function stop(){unsubs.forEach(u=>u());unsubs=[];db=blank();}
+function listen(){
+  const ready=new Set(),stale={};
+  const bad=e=>{console.error(e);stop();gate(e.code==='permission-denied'?'ခွင့်ပြုချက် မရှိပါ။ Firestore Rules ထဲက UID ကို စစ်ပါ။ သင့် UID: '+auth.currentUser.uid:'Database နှင့် ချိတ်၍ မရပါ ('+(e.code||e.message)+')',false);};
+  const got=(key,snap,apply)=>{
+    apply();stale[key]=snap.metadata.fromCache;
+    if(!snap.metadata.fromCache)ready.add(key);
+    $('netBar').classList.toggle('show',Object.values(stale).some(Boolean));
+    if(ready.size===4){$('gate').hidden=true;render();}
+  };
+  const opt={includeMetadataChanges:true};
+  unsubs.push(root.onSnapshot(opt,d=>got('shop',d,()=>{const x=d.data()||{};db.shop=Object.assign(blank().shop,x.shop);db.seq=x.seq||0;}),bad));
+  COLS.forEach(c=>unsubs.push(root.collection(c).onSnapshot(opt,q=>got(c,q,()=>{db[c]=q.docs.map(d=>d.data()).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));}),bad)));
+}
+function start(){
+  if(!window.firebase||!firebase.firestore)return gate('အင်တာနက် ချိတ်ပြီး ပြန်ကြိုးစားပါ',false);
+  firebase.initializeApp(firebaseConfig);auth=firebase.auth();fs=firebase.firestore();root=fs.collection('shops').doc('main');
+  auth.onAuthStateChanged(u=>{
+    stop();
+    if(!u)return gate('Email နှင့် Password ဖြင့် ဝင်ပါ',true);
+    $('who').textContent=u.email+' · UID: '+u.uid;gate('Data ယူနေပါသည်… (အင်တာနက် လိုပါသည်)',false);listen();
+  });
+}
+async function login(e){
+  e.preventDefault();
+  try{await auth.signInWithEmailAndPassword($('lEmail').value.trim(),$('lPass').value);$('lPass').value='';}
+  catch(err){gate('ဝင်၍ မရပါ။ Email၊ Password နှင့် အင်တာနက် စစ်ပါ ('+(err.code||'')+')',true);}
+}
+function logout(){auth.signOut();}
+function switchPage(p){document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.id==='page-'+p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0);}
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+const subtotal=o=>o.items.reduce((s,i)=>s+i.qty*i.price,0);
+const total=o=>subtotal(o)+o.fee-o.discount;
+const empty=t=>`<div class="empty-state">${t}</div>`;
+const table=(heads,rows,none)=>rows.length?`<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:empty(none);
+const btn=(label,fn,cls='btn-outline')=>`<button type="button" class="btn btn-sm ${cls}" onclick="${fn}">${label}</button>`;
+
+function render(){
+  const s=db.shop;
+  $('sidebarShopTitle').textContent=$('mobileShopTitle').textContent=s.name;
+  $('sidebarShopSub').textContent=$('mobileShopSub').textContent=s.city;
+  ['sidebarLogoContainer','mobileLogoContainer'].forEach(id=>$(id).innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="logo">`:'<strong style="color:#FF5A00;padding:0 6px">JDS</strong>');
+  const paid=db.orders.filter(o=>o.status==='paid'), pend=db.orders.filter(o=>o.status==='pending');
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const spent=sum(db.expenses,e=>e.amount);
+  renderHero();
+  const kpi=(l,v,c,n='')=>`<div class="kpi-card ${c}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-note">${n}</div></div>`;
+  $('kpis').innerHTML=
+    kpi('ယနေ့ အော်ဒါတန်ဖိုး',money(sum(db.orders.filter(o=>o.date===today()&&o.status!=='returned'),total)),'orange','ပြန်ပို့ မပါ')+
+    kpi('ငွေရပြီး စုစုပေါင်း',money(sum(paid,total)),'green',paid.length+' စောင် (ပို့ခ အပါ)')+
+    kpi('COD ရရန်ကျန်',money(sum(pend,total)),'amber',pend.length+' စောင်')+
+    kpi('အသုံးစရိတ်',money(spent),'rose');
+  $('badgePendingCod').textContent=pend.length;
+  $('lowStock').innerHTML=table(['ပစ္စည်း','လက်ကျန်'],db.products.filter(p=>p.stock<=3).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td></tr>`),'လက်ကျန်နည်းသော ပစ္စည်း မရှိပါ');
+  renderOrders();
+  $('productList').innerHTML=table(['ပစ္စည်း','ဝယ်ဈေး','ရောင်းဈေး','လက်ကျန်',''],db.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${btn('ပြင်',`openProduct('${p.id}')`)} ${btn('ဖျက်',`removeItem('products','${p.id}')`,'btn-rose')}</td></tr>`),'ပစ္စည်း မရှိသေးပါ။ အော်ဒါမတင်မီ ပစ္စည်း အရင်ထည့်ပါ။');
+  const cust=new Map();
+  db.orders.forEach(o=>{const k=o.phone||o.name;const c=cust.get(k)||{name:o.name,phone:o.phone,address:o.address,n:0,sum:0};c.n++;if(o.status!=='returned')c.sum+=total(o);cust.set(k,c);});
+  $('customerList').innerHTML=table(['အမည်','ဖုန်း','လိပ်စာ','အော်ဒါ','တန်ဖိုး'],[...cust.values()].map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td><td>${c.n}</td><td>${money(c.sum)}</td></tr>`),'ဝယ်ယူသူ မရှိသေးပါ');
+  $('expenseList').innerHTML=table(['ရက်စွဲ','အကြောင်းအရာ','ငွေပမာဏ',''],[...db.expenses].reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.note)}</td><td>${money(e.amount)}</td><td>${btn('ဖျက်',`removeItem('expenses','${e.id}')`,'btn-rose')}</td></tr>`),'အသုံးစရိတ် မရှိသေးပါ');
+  $('sName').value=s.name;$('sCity').value=s.city;$('sPhone').value=s.phone;
+}
+
+function monthStats(key){
+  const paid=db.orders.filter(o=>o.status==='paid'&&String(o.paidDate||o.date).startsWith(key));
+  const profit=paid.reduce((t,o)=>t+subtotal(o)-o.discount-o.items.reduce((c,i)=>c+i.qty*i.cost,0),0);
+  const spent=db.expenses.filter(e=>String(e.date).startsWith(key)).reduce((t,e)=>t+e.amount,0);
+  return {profit,spent,net:profit-spent,count:paid.length};
+}
+function renderHero(){
+  const d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+monthOffset);
+  const m=monthStats(d.toISOString().slice(0,7));
+  const names=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
+  $('hero').innerHTML=`<div class="hero-nav"><button type="button" aria-label="ယခင်လ" onclick="moveMonth(-1)">‹</button><span>📅 ${names[d.getUTCMonth()]} ${d.getUTCFullYear()}</span><button type="button" aria-label="နောက်လ" onclick="moveMonth(1)" ${monthOffset>=0?'disabled':''}>›</button></div>
+  <div class="hero-label">တစ်လစာ ကျန်ငွေ (အသားတင်အမြတ်)</div><div class="hero-value">${money(m.net)}</div>
+  <div class="hero-split"><div>📈 ရောင်းအမြတ်<b>${money(m.profit)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div></div>
+  <div class="hero-note">${m.net<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ မပါ</div>`;
+}
+function moveMonth(n){monthOffset=Math.min(0,monthOffset+n);renderHero();}
+function renderOrders(){
+  $('orderTabs').innerHTML=[['all','အားလုံး'],['pending','COD'],['paid','ငွေရပြီး'],['returned','ပြန်ပို့']].map(([k,l])=>`<button type="button" class="pill-btn ${filter===k?'active':''}" onclick="setFilter('${k}')">${l}</button>`).join('');
+  const q=$('orderSearch').value.trim().toLowerCase();
+  const rows=[...db.orders].reverse().filter(o=>(filter==='all'||o.status===filter)&&(!q||[o.no,o.name,o.phone].join(' ').toLowerCase().includes(q))).map(o=>{
+    let a=btn('ဘောက်ချာ',`showVoucher('${o.id}')`)+' ';
+    if(o.status==='pending')a+=btn('ငွေရပြီ',`setStatus('${o.id}','paid')`,'btn-green')+' '+btn('ပြန်ပို့',`setStatus('${o.id}','returned')`)+' ';
+    if(o.status==='paid')a+=btn('ပြန်ပို့',`setStatus('${o.id}','returned')`)+' ';
+    a+=btn('ဖျက်',`removeItem('orders','${o.id}')`,'btn-rose');
+    return `<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td><span class="badge badge-gate">${esc(o.delivery)}</span></td><td>${money(total(o))}</td><td><span class="badge ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span></td><td>${a}</td></tr>`;});
+  $('orderList').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','ပို့ဆောင်ပုံ','စုစုပေါင်း','အခြေအနေ','လုပ်ဆောင်ချက်'],rows,'အော်ဒါ မရှိပါ');
+}
+function setFilter(f){filter=f;renderOrders();}
+
+function openOrderModal(){
+  if(!db.products.length){toast('ပစ္စည်း အရင်ထည့်ပါ','error');switchPage('products');return;}
+  $('orderModal').querySelector('form').reset();$('cartRows').innerHTML='';addCartRow();openModal('orderModal');
+}
+function addCartRow(){
+  const d=document.createElement('div');d.className='cart-row';
+  d.innerHTML=`<select class="form-control c-prod" aria-label="ပစ္စည်း">${db.products.map(p=>`<option value="${p.id}">${esc(p.name)} (ကျန် ${p.stock})</option>`).join('')}</select><input type="number" min="1" step="1" value="1" class="form-control c-qty" aria-label="အရေအတွက်" required><input type="number" min="0" class="form-control c-price" aria-label="ဈေးနှုန်း" required><button type="button" class="btn btn-rose btn-sm">×</button>`;
+  const sel=d.querySelector('select'),price=d.querySelector('.c-price');
+  const fill=()=>{price.value=db.products.find(p=>p.id===sel.value).price;calcTotal();};
+  sel.onchange=fill;d.querySelector('.c-qty').oninput=price.oninput=calcTotal;
+  d.querySelector('button').onclick=()=>{d.remove();calcTotal();};
+  $('cartRows').appendChild(d);fill();
+}
+const cart=()=>[...document.querySelectorAll('.cart-row')].map(r=>({pid:r.querySelector('.c-prod').value,qty:Number(r.querySelector('.c-qty').value),price:Number(r.querySelector('.c-price').value)}));
+function calcTotal(){$('oTotal').textContent=money(cart().reduce((s,i)=>s+i.qty*i.price,0)+num('oFee')-num('oDiscount'));}
+function stockShort(items){const need={};items.forEach(i=>need[i.pid]=(need[i.pid]||0)+i.qty);return Object.keys(need).map(id=>db.products.find(p=>p.id===id&&p.stock<need[id])).find(Boolean);}
+function moveStock(items,dir){items.forEach(i=>{const p=db.products.find(p=>p.id===i.pid);if(p)p.stock+=dir*i.qty;});}
+async function saveOrder(e){
+  e.preventDefault();const items=cart();
+  if(!items.length||items.some(i=>!Number.isInteger(i.qty)||i.qty<1||i.price<0))return toast('ပစ္စည်းနှင့် အရေအတွက် စစ်ပါ','error');
+  const o={id:uid(),createdAt:Date.now(),date:today(),name:$('oName').value.trim(),phone:$('oPhone').value.trim(),address:$('oAddress').value.trim(),delivery:$('oDelivery').value,status:$('oStatus').value,items,fee:num('oFee'),discount:num('oDiscount')};
+  if(o.status==='paid')o.paidDate=o.date;
+  if(total(o)<0)return toast('လျှော့ငွေ များနေပါသည်','error');
+  const ok=await run(()=>tx(async t=>{
+    const shop=(await t.get(root)).data()||{},m=await readProducts(t,items);
+    const lines=items.map(i=>{const p=m[i.pid];if(!p)fail('ပစ္စည်း ဖျက်ထားပြီး ဖြစ်ပါသည်');if(p.stock<i.qty)fail('လက်ကျန် မလုံလောက်ပါ: '+p.name);p.stock-=i.qty;return {...i,name:p.name,cost:p.cost};});
+    const seq=(shop.seq||0)+1;
+    writeStock(t,m);t.set(root,{seq},{merge:true});
+    t.set(ref('orders',o.id),{...o,items:lines,no:'JDS-'+String(seq).padStart(4,'0')});
+  }),'အော်ဒါ သိမ်းပြီးပါပြီ');
+  if(ok){closeModal('orderModal');switchPage('sales');}
+}
+// change an order and its stock together; remove=true deletes it
+function changeOrder(id,st,remove){
+  return run(()=>tx(async t=>{
+    const d=await t.get(ref('orders',id));if(!d.exists)fail('အော်ဒါ မရှိတော့ပါ');
+    const o=d.data(),restock=o.status!=='returned'&&(remove||st==='returned');
+    if(!remove&&(o.status===st||o.status==='returned'))fail('အခြေအနေ ပြောင်းပြီးသား ဖြစ်ပါသည်');
+    const m=restock?await readProducts(t,o.items):{};
+    if(restock){o.items.forEach(i=>{if(m[i.pid])m[i.pid].stock+=i.qty;});writeStock(t,m);}
+    if(remove)t.delete(d.ref);else t.update(d.ref,st==='paid'?{status:st,paidDate:today()}:{status:st});
+  }));
+}
+function setStatus(id,st){
+  if(st==='returned'&&!confirm('ပြန်ပို့အဖြစ် သတ်မှတ်ပြီး လက်ကျန် ပြန်ပေါင်းမလား?'))return;
+  return changeOrder(id,st,false);
+}
+function removeItem(list,id){
+  if(!confirm('ဖျက်မှာ သေချာပါသလား?'))return;
+  return list==='orders'?changeOrder(id,null,true):run(()=>tx(async t=>{t.delete(ref(list,id));}));
+}
+function openProduct(id){
+  const p=db.products.find(p=>p.id===id)||{id:'',name:'',cost:'',price:'',stock:''};
+  $('pStock').dataset.was=p.stock;
+  $('pId').value=p.id;$('pName').value=p.name;$('pCost').value=p.cost;$('pPrice').value=p.price;$('pStock').value=p.stock;openModal('productModal');
+}
+async function saveProduct(e){
+  e.preventDefault();const data={name:$('pName').value.trim(),cost:num('pCost'),price:num('pPrice'),stock:Math.floor(num('pStock'))};
+  const id=$('pId').value,delta=data.stock-Number($('pStock').dataset.was);
+  const ok=await run(()=>tx(async t=>{
+    if(!id){const n=uid();t.set(ref('products',n),{...data,id:n,createdAt:Date.now()});return;}
+    const d=await t.get(ref('products',id));if(!d.exists)fail('ပစ္စည်း မရှိတော့ပါ');
+    // apply only the change typed here, keeping sales made on another device meanwhile
+    const stock=d.data().stock+delta;if(stock<0)fail('လက်ကျန် ပြောင်းသွားပါပြီ။ ပြန်ဖွင့်စစ်ပါ');
+    t.update(d.ref,{...data,stock});
+  }),'ပစ္စည်း သိမ်းပြီးပါပြီ');
+  if(ok)closeModal('productModal');
+}
+async function saveExpense(e){
+  e.preventDefault();const x={id:uid(),createdAt:Date.now(),date:$('eDate').value,note:$('eNote').value.trim(),amount:num('eAmount')};
+  if(await run(()=>tx(async t=>{t.set(ref('expenses',x.id),x);}),'သိမ်းပြီးပါပြီ')){$('expenseForm').reset();$('eDate').value=today();}
+}
+const saveShop=changes=>run(()=>tx(async t=>{const x=(await t.get(root)).data()||{};t.set(root,{shop:{...blank().shop,...x.shop,...changes}},{merge:true});}),'သိမ်းပြီးပါပြီ');
+function saveSettings(e){e.preventDefault();saveShop({name:$('sName').value.trim(),city:$('sCity').value.trim(),phone:$('sPhone').value.trim()});}
+function pickLogo(input){
+  const f=input.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const k=Math.min(1,300/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);saveShop({logo:c.toDataURL('image/png')});input.value='';};
+  img.onerror=()=>toast('ပုံဖွင့်၍ မရပါ','error');img.src=url;
+}
+function showVoucher(id){
+  const o=db.orders.find(o=>o.id===id),s=db.shop,line=(l,v)=>`<div style="display:flex;justify-content:space-between"><span>${l}</span><span>${v}</span></div>`;
+  $('voucher').innerHTML=`<div class="voucher-top">${s.logo?`<img src="${esc(s.logo)}" style="max-height:54px" alt="">`:''}<h3>${esc(s.name)}</h3><div>${esc(s.city)} ${esc(s.phone)}</div></div>
+  <div>${esc(o.no)} · ${esc(o.date)}<br>${esc(o.name)} ${esc(o.phone)}<br>${esc(o.address)}<br>${esc(o.delivery)} · ${STATUS[o.status][0]}</div>
+  <table class="voucher-table"><thead><tr><th>ပစ္စည်း</th><th>ခု</th><th>သင့်ငွေ</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>
+  ${line('ပို့ခ',money(o.fee))}${line('လျှော့ငွေ',money(o.discount))}${line('<b>စုစုပေါင်း</b>','<b>'+money(total(o))+'</b>')}<p style="text-align:center;margin-top:12px">ကျေးဇူးတင်ပါသည်</p>`;
+  openModal('voucherModal');
+}
+function printVoucher(){if(window.AndroidApp)AndroidApp.print();else window.print();}
+function exportData(){
+  const name='jds-backup-'+today()+'.json',text=JSON.stringify(db);
+  if(window.AndroidApp)return AndroidApp.saveBackup(name,text);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();
+}
+const valid=d=>d&&d.shop&&COLS.every(c=>Array.isArray(d[c])&&d[c].every(x=>x&&typeof x.id==='string'&&x.id&&!x.id.includes('/')));
+async function upload(d){
+  if(!valid(d))return toast('Backup ဖိုင် မမှန်ပါ','error');
+  if(!confirm('Online သို့ တင်မလား? ID တူသော data နှင့် ဆိုင်အချက်အလက်ကို အစားထိုးပါမည်။'))return;
+  await run(async()=>{
+    // confirms the server is reachable before batching
+    await tx(async t=>{const x=(await t.get(root)).data()||{};t.set(root,{shop:d.shop,seq:Math.max(x.seq||0,d.seq||0)},{merge:true});});
+    const all=COLS.flatMap(c=>d[c].map((x,i)=>[c,{createdAt:i+1,...x}]));
+    for(let i=0;i<all.length;i+=20){const b=fs.batch();all.slice(i,i+20).forEach(([c,x])=>b.set(ref(c,x.id),x));await b.commit();}
+  },'Online သို့ တင်ပြီးပါပြီ');
+}
+function importData(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let d=null;try{d=JSON.parse(r.result);}catch(e){}input.value='';upload(d);};
+  r.readAsText(f);
+}
+function localData(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function uploadLocal(){upload(localData());}
+$('sideNav').innerHTML=PAGES.map(([k,i,,l],n)=>`<button type="button" class="nav-btn ${n?'':'active'}" data-page="${k}" onclick="switchPage('${k}')"><span>${i} ${esc(l)}</span>${k==='sales'?'<span class="nav-badge" id="badgePendingCod">0</span>':''}</button>`).join('');
+$('bottomNav').innerHTML=PAGES.map(([k,i,s],n)=>`<button type="button" class="bnav-btn ${n?'':'active'}" data-page="${k}" onclick="switchPage('${k}')"><span class="b-icon">${i}</span>${s}</button>`).join('');
+$('eDate').value=today();
+$('uploadLocal').hidden=!localData();
+render();
+start();
+</script>
+</body>
+</html>
