@@ -935,11 +935,13 @@ tr:hover td{background:#212836}
   <div class="page-header"><div><div class="page-title">ပင်မစာမျက်နှာ</div><div class="page-subtitle">ဆိုင်အခြေအနေ အကျဉ်းချုပ်</div></div>
     <button type="button" class="btn btn-primary" onclick="openOrderModal()">+ အော်ဒါအသစ်</button></div>
   <div class="kpi-grid" id="kpis"></div>
+  <div class="card"><div class="card-header"><div class="card-title">COD ငွေမရသေးသော အော်ဒါများ</div></div><div id="codPending"></div></div>
   <div class="card"><div class="card-header"><div class="card-title">ပစ္စည်းလက်ကျန် နည်းနေသည်များ</div></div><div id="lowStock"></div></div>
 </section>
 
 <section class="page-section" id="page-sales">
   <div class="page-header"><div class="page-title">အရောင်း &amp; COD စာရင်း</div><button type="button" class="btn btn-primary" onclick="openOrderModal()">+ အော်ဒါအသစ်</button></div>
+  <div class="kpi-grid" id="salesKpis"></div>
   <div class="card">
     <div class="filter-bar"><div class="tab-pills" id="orderTabs"></div>
     <div class="search-box-wrap"><input class="search-input" id="orderSearch" placeholder="အမည် / ဖုန်း / ဘောက်ချာနံပါတ် ရှာရန်" oninput="renderOrders()"></div></div>
@@ -949,6 +951,7 @@ tr:hover td{background:#212836}
 
 <section class="page-section" id="page-products">
   <div class="page-header"><div class="page-title">ပစ္စည်း &amp; လက်ကျန်</div><button type="button" class="btn btn-primary" onclick="openProduct()">+ ပစ္စည်းအသစ်</button></div>
+  <div class="kpi-grid" id="stockKpis"></div>
   <div class="card"><div id="productList"></div></div>
 </section>
 
@@ -961,9 +964,11 @@ tr:hover td{background:#212836}
   <div class="page-header"><div class="page-title">အသုံးစရိတ်</div></div>
   <div class="card"><form id="expenseForm" onsubmit="saveExpense(event)"><div class="form-grid-3">
     <div class="form-group"><label>ရက်စွဲ</label><input type="date" class="form-control" id="eDate" required></div>
-    <div class="form-group"><label>အကြောင်းအရာ</label><input class="form-control" id="eNote" required></div>
+    <div class="form-group"><label>အမျိုးအစား</label><select class="form-control" id="eCat"><option>ဆီဖိုး</option><option>မုန့်စား</option><option>ဖုန်းဘေ</option><option>ပစ္စည်းဝယ်</option><option>ပစ္စည်းဝယ် Delivery ခ</option><option>တန်ဆာခ</option><option>အခြား</option></select></div>
+    <div class="form-group"><label>မှတ်ချက်</label><input class="form-control" id="eNote" placeholder="မဖြည့်လည်း ရ"></div>
     <div class="form-group"><label>ငွေပမာဏ (ကျပ်)</label><input type="number" min="1" inputmode="numeric" class="form-control" id="eAmount" required></div>
   </div><button class="btn btn-primary" style="margin-top:12px">သိမ်းမည်</button></form></div>
+  <div class="kpi-grid" id="expKpis"></div>
   <div class="card"><div id="expenseList"></div></div>
 </section>
 
@@ -993,6 +998,7 @@ tr:hover td{background:#212836}
       <div class="form-group"><label>ဝယ်သူအမည်</label><input class="form-control" id="oName" required></div>
       <div class="form-group"><label>ဖုန်း</label><input class="form-control" id="oPhone" inputmode="tel"></div>
       <div class="form-group col-span-2"><label>လိပ်စာ / ကားဂိတ်</label><input class="form-control" id="oAddress"></div>
+      <div class="form-group"><label>မြို့</label><input class="form-control" id="oTown" list="townList" placeholder="မြို့ ရွေး / ရိုက်ထည့်"><datalist id="townList"></datalist></div>
       <div class="form-group"><label>ပို့ဆောင်ပုံ</label><select class="form-control" id="oDelivery"><option>Delivery</option><option>ကားဂိတ်</option><option>ဆိုင်လာယူ</option></select></div>
       <div class="form-group"><label>ငွေချေမှု</label><select class="form-control" id="oStatus"><option value="pending">COD (ငွေမရသေး)</option><option value="paid">ငွေရပြီး</option></select></div>
     </div>
@@ -1105,7 +1111,12 @@ function closeModal(id){$(id).classList.remove('open');}
 const subtotal=o=>o.items.reduce((s,i)=>s+i.qty*i.price,0);
 const total=o=>subtotal(o)+o.fee-o.discount;
 const empty=t=>`<div class="empty-state">${t}</div>`;
-const table=(heads,rows,none)=>rows.length?`<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:empty(none);
+const table=(heads,rows,none,foot)=>{
+  if(!rows.length)return empty(none);
+  const n=heads.length;
+  const tf=foot?`<tfoot><tr style="font-weight:700"><td colspan="${foot.col+1}" style="text-align:right">${foot.label}</td><td>${foot.value}</td>${n-foot.col-1>0?`<td colspan="${n-foot.col-1}"></td>`:''}</tr></tfoot>`:'';
+  return `<div class="table-wrap"><table><thead><tr><th>စဉ်</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>r.replace('<tr>',`<tr><td>${i+1}</td>`)).join('')}</tbody>${tf}</table></div>`;
+};
 const btn=(label,fn,cls='btn-outline')=>`<button type="button" class="btn btn-sm ${cls}" onclick="${fn}">${label}</button>`;
 
 function render(){
@@ -1118,48 +1129,55 @@ function render(){
   const spent=sum(db.expenses,e=>e.amount);
   renderHero();
   const kpi=(l,v,c,n='')=>`<div class="kpi-card ${c}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-note">${n}</div></div>`;
-  $('kpis').innerHTML=
-    kpi('ယနေ့ အော်ဒါတန်ဖိုး',money(sum(db.orders.filter(o=>o.date===today()&&o.status!=='returned'),total)),'orange','ပြန်ပို့ မပါ')+
-    kpi('ငွေရပြီး စုစုပေါင်း',money(sum(paid,total)),'green',paid.length+' စောင် (ပို့ခ အပါ)')+
-    kpi('COD ရရန်ကျန်',money(sum(pend,total)),'amber',pend.length+' စောင်')+
-    kpi('အသုံးစရိတ်',money(spent),'rose');
+  const mk=today().slice(0,7),live=db.orders.filter(o=>o.status!=='returned');
+  const dayTot=sum(live.filter(o=>o.date===today()),total),monTot=sum(live.filter(o=>String(o.date).startsWith(mk)),total);
+  const codAll=sum(pend,total),codMon=sum(pend.filter(o=>String(o.date).startsWith(mk)),total);
+  const spentMon=sum(db.expenses.filter(e=>String(e.date).startsWith(mk)),e=>e.amount);
+  $('kpis').innerHTML=kpi('ယနေ့ အရောင်း Total',money(dayTot),'orange','ပြန်ပို့ မပါ')+kpi('ဒီလ အရောင်း Total',money(monTot),'green','ပြန်ပို့ မပါ')+kpi('COD ရရန်ကျန် Total',money(codAll),'amber',pend.length+' စောင်')+kpi('ဒီလ အသုံးစရိတ်',money(spentMon),'rose');
+  $('salesKpis').innerHTML=kpi('ယနေ့ အရောင်း Total',money(dayTot),'orange')+kpi('ဒီလ အရောင်း Total',money(monTot),'green')+kpi('COD Total (ငွေမရသေး)',money(codAll),'amber',pend.length+' စောင်')+kpi('ဒီလ COD ငွေမရသေး',money(codMon),'amber');
+  $('codPending').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ငွေပမာဏ'],[...pend].reverse().map(o=>`<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${money(total(o))}</td></tr>`),'COD ငွေမရသေးသော အော်ဒါ မရှိပါ',{col:3,label:'COD Total',value:money(codAll)});
+  const ins=db.products.filter(p=>p.stock>0);
+  $('stockKpis').innerHTML=kpi('လက်ကျန်ရှိ ပစ္စည်း',ins.length+' မျိုး','orange',sum(ins,p=>p.stock)+' ခု')+kpi('ဝယ်ဈေး တန်ဖိုး Total',money(sum(ins,p=>p.cost*p.stock)),'green','လက်ကျန်ရှိတာသာ')+kpi('ရောင်းဈေး တန်ဖိုး Total',money(sum(ins,p=>p.price*p.stock)),'amber','လက်ကျန်ရှိတာသာ');
+  $('expKpis').innerHTML=kpi('ဒီလ အသုံးစရိတ် Total',money(spentMon),'rose')+kpi('အားလုံး Total',money(spent),'rose',db.expenses.length+' ခု');
   $('badgePendingCod').textContent=pend.length;
   $('lowStock').innerHTML=table(['ပစ္စည်း','လက်ကျန်'],db.products.filter(p=>p.stock<=3).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td></tr>`),'လက်ကျန်နည်းသော ပစ္စည်း မရှိပါ');
   renderOrders();
-  $('productList').innerHTML=table(['ပစ္စည်း','ဝယ်ဈေး','ရောင်းဈေး','လက်ကျန်',''],db.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${btn('ပြင်',`openProduct('${p.id}')`)} ${btn('ဖျက်',`removeItem('products','${p.id}')`,'btn-rose')}</td></tr>`),'ပစ္စည်း မရှိသေးပါ။ အော်ဒါမတင်မီ ပစ္စည်း အရင်ထည့်ပါ။');
+  $('productList').innerHTML=table(['ပစ္စည်း','ဝယ်ဈေး','ရောင်းဈေး','လက်ကျန်',''],db.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${btn('ပြင်',`openProduct('${p.id}')`)} ${btn('ဖျက်',`removeItem('products','${p.id}')`,'btn-rose')}</td></tr>`),'ပစ္စည်း မရှိသေးပါ',{col:3,label:'လက်ကျန်ရှိသော ပစ္စည်း စုစုပေါင်း (ခု)',value:sum(ins,p=>p.stock)});
   const cust=new Map();
   db.orders.forEach(o=>{const k=o.phone||o.name;const c=cust.get(k)||{name:o.name,phone:o.phone,address:o.address,n:0,sum:0};c.n++;if(o.status!=='returned')c.sum+=total(o);cust.set(k,c);});
   $('customerList').innerHTML=table(['အမည်','ဖုန်း','လိပ်စာ','အော်ဒါ','တန်ဖိုး'],[...cust.values()].map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td><td>${c.n}</td><td>${money(c.sum)}</td></tr>`),'ဝယ်ယူသူ မရှိသေးပါ');
-  $('expenseList').innerHTML=table(['ရက်စွဲ','အကြောင်းအရာ','ငွေပမာဏ',''],[...db.expenses].reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.note)}</td><td>${money(e.amount)}</td><td>${btn('ဖျက်',`removeItem('expenses','${e.id}')`,'btn-rose')}</td></tr>`),'အသုံးစရိတ် မရှိသေးပါ');
+  $('expenseList').innerHTML=table(['ရက်စွဲ','အမျိုးအစား','မှတ်ချက်','ငွေပမာဏ',''],[...db.expenses].reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat||'')}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td>${btn('ဖျက်',`removeItem('expenses','${e.id}')`,'btn-rose')}</td></tr>`),'အသုံးစရိတ် မရှိသေးပါ',{col:3,label:'Total',value:money(spent)});
   $('sName').value=s.name;$('sCity').value=s.city;$('sPhone').value=s.phone;
 }
 
 function monthStats(key){
   const paid=db.orders.filter(o=>o.status==='paid'&&String(o.paidDate||o.date).startsWith(key));
-  const profit=paid.reduce((t,o)=>t+subtotal(o)-o.discount-o.items.reduce((c,i)=>c+i.qty*i.cost,0),0);
+  const income=paid.reduce((t,o)=>t+total(o),0);
   const spent=db.expenses.filter(e=>String(e.date).startsWith(key)).reduce((t,e)=>t+e.amount,0);
-  return {profit,spent,net:profit-spent,count:paid.length};
+  return {income,spent,net:income-spent,count:paid.length};
 }
 function renderHero(){
   const d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+monthOffset);
   const m=monthStats(d.toISOString().slice(0,7));
   const names=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
   $('hero').innerHTML=`<div class="hero-nav"><button type="button" aria-label="ယခင်လ" onclick="moveMonth(-1)">‹</button><span>📅 ${names[d.getUTCMonth()]} ${d.getUTCFullYear()}</span><button type="button" aria-label="နောက်လ" onclick="moveMonth(1)" ${monthOffset>=0?'disabled':''}>›</button></div>
-  <div class="hero-label">တစ်လစာ ကျန်ငွေ (အသားတင်အမြတ်)</div><div class="hero-value">${money(m.net)}</div>
-  <div class="hero-split"><div>📈 ရောင်းအမြတ်<b>${money(m.profit)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div></div>
-  <div class="hero-note">${m.net<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ မပါ</div>`;
+  <div class="hero-label">တစ်လစာ အမြတ် (ဝင်ငွေ − အသုံးစရိတ်)</div><div class="hero-value">${money(m.net)}</div>
+  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div></div>
+  <div class="hero-note">${m.net<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
 }
 function moveMonth(n){monthOffset=Math.min(0,monthOffset+n);renderHero();}
 function renderOrders(){
   $('orderTabs').innerHTML=[['all','အားလုံး'],['pending','COD'],['paid','ငွေရပြီး'],['returned','ပြန်ပို့']].map(([k,l])=>`<button type="button" class="pill-btn ${filter===k?'active':''}" onclick="setFilter('${k}')">${l}</button>`).join('');
   const q=$('orderSearch').value.trim().toLowerCase();
-  const rows=[...db.orders].reverse().filter(o=>(filter==='all'||o.status===filter)&&(!q||[o.no,o.name,o.phone].join(' ').toLowerCase().includes(q))).map(o=>{
+  const fl=[...db.orders].reverse().filter(o=>(filter==='all'||o.status===filter)&&(!q||[o.no,o.name,o.phone,o.town].join(' ').toLowerCase().includes(q)));
+  const rows=fl.map(o=>{
     let a=btn('ဘောက်ချာ',`showVoucher('${o.id}')`)+' ';
     if(o.status==='pending')a+=btn('ငွေရပြီ',`setStatus('${o.id}','paid')`,'btn-green')+' '+btn('ပြန်ပို့',`setStatus('${o.id}','returned')`)+' ';
     if(o.status==='paid')a+=btn('ပြန်ပို့',`setStatus('${o.id}','returned')`)+' ';
     a+=btn('ဖျက်',`removeItem('orders','${o.id}')`,'btn-rose');
-    return `<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td><span class="badge badge-gate">${esc(o.delivery)}</span></td><td>${money(total(o))}</td><td><span class="badge ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span></td><td>${a}</td></tr>`;});
-  $('orderList').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','ပို့ဆောင်ပုံ','စုစုပေါင်း','အခြေအနေ','လုပ်ဆောင်ချက်'],rows,'အော်ဒါ မရှိပါ');
+    return `<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}${o.town?' · '+esc(o.town):''}</small></td><td><span class="badge badge-gate">${esc(o.delivery)}</span></td><td>${money(total(o))}</td><td><span class="badge ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span></td><td>${a}</td></tr>`;});
+  const tot=fl.filter(o=>filter==='returned'||o.status!=='returned').reduce((t,o)=>t+total(o),0);
+  $('orderList').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','ပို့ဆောင်ပုံ','စုစုပေါင်း','အခြေအနေ','လုပ်ဆောင်ချက်'],rows,'အော်ဒါ မရှိပါ',{col:3,label:filter==='pending'?'COD Total':'Total',value:money(tot)});
 }
 function setFilter(f){filter=f;renderOrders();}
 
@@ -1183,7 +1201,7 @@ function moveStock(items,dir){items.forEach(i=>{const p=db.products.find(p=>p.id
 async function saveOrder(e){
   e.preventDefault();const items=cart();
   if(!items.length||items.some(i=>!Number.isInteger(i.qty)||i.qty<1||i.price<0))return toast('ပစ္စည်းနှင့် အရေအတွက် စစ်ပါ','error');
-  const o={id:uid(),createdAt:Date.now(),date:today(),name:$('oName').value.trim(),phone:$('oPhone').value.trim(),address:$('oAddress').value.trim(),delivery:$('oDelivery').value,status:$('oStatus').value,items,fee:num('oFee'),discount:num('oDiscount')};
+  const o={id:uid(),createdAt:Date.now(),date:today(),name:$('oName').value.trim(),phone:$('oPhone').value.trim(),address:$('oAddress').value.trim(),delivery:$('oDelivery').value,town:$('oTown').value.trim(),status:$('oStatus').value,items,fee:num('oFee'),discount:num('oDiscount')};
   if(o.status==='paid')o.paidDate=o.date;
   if(total(o)<0)return toast('လျှော့ငွေ များနေပါသည်','error');
   const ok=await run(()=>tx(async t=>{
@@ -1232,8 +1250,10 @@ async function saveProduct(e){
   if(ok)closeModal('productModal');
 }
 async function saveExpense(e){
-  e.preventDefault();const x={id:uid(),createdAt:Date.now(),date:$('eDate').value,note:$('eNote').value.trim(),amount:num('eAmount')};
-  if(await run(()=>tx(async t=>{t.set(ref('expenses',x.id),x);}),'သိမ်းပြီးပါပြီ')){$('expenseForm').reset();$('eDate').value=today();}
+  e.preventDefault();const x={id:uid(),createdAt:Date.now(),date:$('eDate').value,cat:$('eCat').value,note:$('eNote').value.trim(),amount:num('eAmount')};
+  if(await run(()=>tx(async t=>{t.set(ref('expenses',x.id),x);}),'သိမ်းပြီးပါပြီ')){$('expenseForm').reset();const TOWNS=["အလုံ", "ကမာရွတ်", "ကြည့်မြင်တိုင်", "ကျောက်တံတား", "ကော့မှူး", "ကိုကိုးကျွန်း", "ခရမ်း", "ဆိပ်ကြီးခနောင်တို", "ဒလ", "ဒဂုံမြို့သစ်", "ဒဂုံ", "ဗဟန်း", "ပုဇွန်တောင်", "ပန်းဘဲတန်း", "မင်္ဂလာဒုံ", "မရမ်းကုန်း", "မြောက်ဥက္ကလာပ", "တောင်ဥက္ကလာပ", "တာမွေ", "သင်္ဃန်းကျွန်း", "သာကေတ", "သန်လျင်", "တွံတေး", "ရွှေပြည်သာ", "လှိုင်", "လှိုင်သာယာ", "လမ်းမတော်", "လသာ", "လှည်းကူး", "အင်းစိန်", "ဒဂုံဆိပ်ကမ်း", "ကွမ်းခြံကုန်း", "ကျောက်တန်း", "ဒေါပုံ", "ဟိုင်းသာယာ", "မှော်ဘီ", "ရန်ကင်း", "ဗိုလ်တထောင်", "ဆိပ်ကမ်း", "ထန်းတပင်", "မန္တလေး", "အမရပူရ", "ချမ်းအေးသာစံ", "ချမ်းမြသာစည်", "မဟာအောင်မြေ", "ပုသိမ်ကြီး", "အောင်မြေသာစံ", "ပျော်ဘွယ်", "ရမည်းသင်း", "ပြင်ဦးလွင်", "စဉ့်ကူး", "မိုးကုတ်", "သာစည်", "တောင်သာ", "နွားထိုးကြီး", "ကျောက်ပန်းတောင်း", "မိတ္ထီလာ", "မလှိုင်", "မြင်းခြံ", "ညောင်ဦး", "ဝမ်းတွင်း", "တံတားဦး", "ကျောက်ဆည်", "မတ္တရာ", "မြစ်သား", "အင်းတော်", "ပျဉ်းမနား", "လယ်ဝေး", "ဒက္ခိဏသီရိ", "ပုဗ္ဗသီရိ", "ဥတ္တရသီရိ", "ဇမ္ဗူသီရိ", "ဇေယျာသီရိ", "တပ်ကုန်း", "ပဲခူး", "တောင်ငူ", "ပြည်", "ညောင်လေးပင်", "သာယာဝတီ", "ရွှေကျင်", "ဖြူးမြို့", "ဇလွန်", "လက်ပံတန်း", "ကြို့ပင်ကောက်", "သုံးခွ", "ပေါင်းတည်", "ဥသျှစ်ပင်", "ကျောက်တံခါး", "နတ်တလင်း", "ရေတာရှည်", "မင်းလှ", "ကော့ကရိတ်", "အုတ်ဖိုး", "တောင်ကုတ်", "ဝေါ", "ထားဝယ်", "မကွေး", "ချောက်", "ရေနံချောင်း", "မင်းဘူး", "ငဖဲ", "ပခုက္ကူ", "ပေါက်", "ဆိပ်ဖြူ", "ဂန့်ဂေါ", "ရေစကြိုင်", "သရက်", "အောင်လံ", "တောင်တွင်းကြီး", "စလင်း", "မင်းတုန်း", "ဆောင်ရှင်", "ပွင့်ဖြူ", "စစ်ကိုင်း", "မုံရွာ", "ရွှေဘို", "ကလေး", "ကလေးဝ", "ကန့်ဘလူ", "ကသာ", "ဗန်းမောက်", "ဝက်လက်", "တမူး", "မော်လိုက်", "ချောင်းဦး", "ဆားလင်းကြီး", "ယင်းမာပင်", "ပုလဲ", "ဟုမ္မလင်း", "ခန္တီး", "လေရှီး", "ကောလင်း", "မြင်းမူ", "ပင်လည်ဘူး", "ဝန်းသို", "ကျိုင်းတုံ", "မြိတ်", "ကော့သောင်း", "ဘုတ်ပြင်း", "ရေဖြူ", "ပုလောမြို့", "ကျွန်းစု", "တနင်္သာရီ", "လောင်းလုံး", "ပေါင်", "သရက်ချောင်း", "ဝေါင်ခါ", "မော်လမြိုင်", "သထုံ", "မုဒုံ", "ကျိုက်ထို", "ရေးမြို့", "ကျိုက်မရော", "ဘီးလင်း", "သံဖြူဇရပ်", "ချောင်းဆုံ", "အင်းမ", "ဘားအံ", "မြဝတီ", "ကြာအင်းဆိပ်ကြီး", "လှိုင်းဘွဲ့", "ဖာပွန်", "ဆော့", "လွိုင်ကော်", "ဒီးမော့ဆို", "ဖရူဆို", "ရှားတော", "ဘော်လခဲ", "မယ်စဲ့", "ဖယ်ခုံ", "ဟားခါး", "ဖလမ်း", "တီးတိန်", "ထန်တလန်", "မတူပီ", "မင်းတပ်", "ကန်ပက်လက်", "ဖာလမ်", "တွန်းဇန်", "ရေဇွာ", "မြစ်ကြီးနား", "ဗန်းမော်", "ပူတာအို", "ဆော့ဘော်", "ဖားကန့်", "မိုးညှင်း", "မိုးကောင်း", "ချီဖွေ", "မံစီ", "ဝိုင်းမော်", "တနိုင်း", "ဆွမ်ပရာဘွမ်", "နောင်မွန်း", "တောင်ကြီး", "လားရှိုး", "ကွတ်ခိုင်", "မူဆယ်", "နမ့်ခမ်း", "မိုးမိတ်", "ကလော", "အင်းလေး", "ညောင်ရွှေ", "ကျောက်မဲ", "သီပေါ", "လောက်ကိုင်", "ပင်လောင်း", "ဟိုပုံး", "နမ့်စန်", "ရပ်စောက်", "မိုင်းဆတ်", "တာချီလိတ်", "မိုင်းပျဉ်း", "ဘန်းလန်း", "ကိုးကန့်", "မိုးနဲ", "ပန်ဆန်း", "ဟိုပန်", "မိုင်းရယ်", "လင်းခေး", "မောက်မယ်", "လွိုင်လင်", "စစ်တွေ", "မြောက်ဦး", "ကျောက်ဖြူ", "သံတွဲ", "မင်းပြား", "ရမ်းဗြဲ", "မာန်အောင်", "အမ်း", "ဘူးသီးတောင်", "မောင်တော", "ပုဏ္ဏားကျွန်း", "ပေါက်တော", "ရသေ့တောင်", "ကျောက်တော်", "မြေပုံ", "ကျိုက်ဖြူ", "ဂွ", "ပုသိမ်", "ဘိုကလေး", "မအူပင်", "ဟင်္သာတ", "ဖျာပုံ", "ကျုံပျော်", "လပွတ္တာ", "ညောင်တုန်း", "ကြံခင်း", "အိမ်မဲ", "မြောင်းမြ", "ဝါးခယ်မ", "ဒေးဒရဲ", "ကန်ကြီးထောင့်", "ငပုတော", "ရေကြည်", "ကျိုက်လတ်", "ပန်းတနော်"];
+$('townList').innerHTML=TOWNS.map(t=>`<option value="${t}"></option>`).join('');
+$('eDate').value=today();}
 }
 const saveShop=changes=>run(()=>tx(async t=>{const x=(await t.get(root)).data()||{};t.set(root,{shop:{...blank().shop,...x.shop,...changes}},{merge:true});}),'သိမ်းပြီးပါပြီ');
 function saveSettings(e){e.preventDefault();saveShop({name:$('sName').value.trim(),city:$('sCity').value.trim(),phone:$('sPhone').value.trim()});}
@@ -1245,7 +1265,7 @@ function pickLogo(input){
 function showVoucher(id){
   const o=db.orders.find(o=>o.id===id),s=db.shop,line=(l,v)=>`<div style="display:flex;justify-content:space-between"><span>${l}</span><span>${v}</span></div>`;
   $('voucher').innerHTML=`<div class="voucher-top">${s.logo?`<img src="${esc(s.logo)}" style="max-height:54px" alt="">`:''}<h3>${esc(s.name)}</h3><div>${esc(s.city)} ${esc(s.phone)}</div></div>
-  <div>${esc(o.no)} · ${esc(o.date)}<br>${esc(o.name)} ${esc(o.phone)}<br>${esc(o.address)}<br>${esc(o.delivery)} · ${STATUS[o.status][0]}</div>
+  <div>${esc(o.no)} · ${esc(o.date)}<br>${esc(o.name)} ${esc(o.phone)}<br>${esc(o.address)}${o.town?' · '+esc(o.town):''}<br>${esc(o.delivery)} · ${STATUS[o.status][0]}</div>
   <table class="voucher-table"><thead><tr><th>ပစ္စည်း</th><th>ခု</th><th>သင့်ငွေ</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>
   ${line('ပို့ခ',money(o.fee))}${line('လျှော့ငွေ',money(o.discount))}${line('<b>စုစုပေါင်း</b>','<b>'+money(total(o))+'</b>')}<p style="text-align:center;margin-top:12px">ကျေးဇူးတင်ပါသည်</p>`;
   openModal('voucherModal');
