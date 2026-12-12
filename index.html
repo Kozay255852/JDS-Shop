@@ -1181,18 +1181,18 @@ function monthStats(key){
   const borrowed=owe.filter(x=>String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
   const repaid=owe.reduce((t,x)=>t+(x.payments||[]).filter(p=>String(p.date).startsWith(key)).reduce((u,p)=>u+p.amount,0),0);
   const other=db.others.filter(x=>x.type==='တခြားဝင်ငွေ'&&String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
-  const kpay=db.others.filter(x=>x.type==='Kpay ငွေ'&&String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
+  const profit=paid.reduce((t,o)=>t+o.items.reduce((u,i)=>u+i.qty*(i.price-(i.cost||0)),0)-(o.discount||0),0);
   const net=income-spent,debt=borrowed-repaid;
-  return {income,spent,net,debt,other,kpay,total:net+other+kpay+debt,count:paid.length};
+  return {income,spent,net,debt,other,profit,total:net+other+debt,count:paid.length};
 }
 function renderHero(){
   const d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+monthOffset);
   const m=monthStats(d.toISOString().slice(0,7));
   const names=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
   $('hero').innerHTML=`<div class="hero-nav"><button type="button" aria-label="ယခင်လ" onclick="moveMonth(-1)">‹</button><span>📅 ${names[d.getUTCMonth()]} ${d.getUTCFullYear()}</span><button type="button" aria-label="နောက်လ" onclick="moveMonth(1)" ${monthOffset>=0?'disabled':''}>›</button></div>
-  <div class="hero-label">တစ်လစာ Total (ဝင်ငွေ − စရိတ် + တခြားဝင်ငွေ + Kpay ငွေ + အကြွေးယူငွေ − ဆပ်ငွေ)</div><div class="hero-value">${money(m.total)}</div>
-  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div><div style="grid-column:1/-1;text-align:center">📈 ဒီလ အမြတ် (ဝင်ငွေ − အသုံးစရိတ်)<b style="font-size:22px">${money(m.net)}</b></div></div>
-  <div class="hero-note">💼 တခြားဝင်ငွေ ${money(m.other)} · 📱 Kpay ${money(m.kpay)} · 🏦 အကြွေး (ယူ − ဆပ်) ${money(m.debt)}<br>${m.total<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
+  <div class="hero-label">တစ်လစာ Total (ဝင်ငွေ − စရိတ် + တခြားဝင်ငွေ + အကြွေးယူငွေ − ဆပ်ငွေ)</div><div class="hero-value">${money(m.total)}</div>
+  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div><div style="grid-column:1/-1;text-align:center">📈 ဒီလ အမြတ် (ပစ္စည်းရောင်းအမြတ်)<b style="font-size:22px">${money(m.profit)}</b></div></div>
+  <div class="hero-note">💼 တခြားဝင်ငွေ ${money(m.other)} · 🏦 အကြွေး (ယူ − ဆပ်) ${money(m.debt)}<br>${m.total<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
 }
 function moveMonth(n){monthOffset=Math.min(0,monthOffset+n);renderHero();}
 function renderOrders(){
