@@ -256,7 +256,7 @@
 
     .bottom-nav-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 2px;
     }
 
@@ -972,6 +972,17 @@ tr:hover td{background:#212836}
   <div class="card"><div id="expenseList"></div></div>
 </section>
 
+<section class="page-section" id="page-others">
+  <div class="page-header"><div class="page-title">တခြားဝင်ငွေ · အကြွေး · Kpay</div></div>
+  <div class="card"><form id="otherForm" onsubmit="saveOther(event)"><div class="form-grid-3">
+    <div class="form-group"><label>ရက်စွဲ</label><input type="date" class="form-control" id="xDate" required></div>
+    <div class="form-group"><label>အမျိုးအစား</label><select class="form-control" id="xType"><option>တခြားဝင်ငွေ</option><option>အကြွေး ရရန်</option><option>အကြွေး ပေးရန်</option><option>Kpay ငွေ</option></select></div>
+    <div class="form-group"><label>အမည် / အကြောင်းအရာ</label><input class="form-control" id="xName" required></div>
+    <div class="form-group"><label>ငွေပမာဏ (ကျပ်)</label><input type="number" min="1" inputmode="numeric" class="form-control" id="xAmount" required></div>
+  </div><button class="btn btn-primary" style="margin-top:12px">သိမ်းမည်</button></form></div>
+  <div class="kpi-grid" id="othKpis"></div>
+  <div class="card"><div class="filter-bar" id="othTabs"></div><div id="othList"></div></div>
+</section>
 <section class="page-section" id="page-settings">
   <div class="page-header"><div class="page-title">ဆက်တင်</div></div>
   <div class="card"><form onsubmit="saveSettings(event)"><div class="form-grid">
@@ -1041,7 +1052,7 @@ const firebaseConfig = {
   measurementId: "G-FQ5C1MVKVD"
 };
 const KEY='jds_data_v1';
-const blank=()=>({shop:{name:'JDS - Car Accessories Online Shop',city:'MAGWAY',phone:'',logo:''},products:[],orders:[],expenses:[],seq:0});
+const blank=()=>({shop:{name:'JDS - Car Accessories Online Shop',city:'MAGWAY',phone:'',logo:''},products:[],orders:[],expenses:[],others:[],seq:0});
 let db=blank(), filter='all', monthOffset=0;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1050,11 +1061,11 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const num=id=>Math.max(0,Number($(id).value)||0);
 const STATUS={pending:['COD စောင့်ဆဲ','badge-pending'],paid:['ငွေရပြီး','badge-paid'],returned:['ပြန်ပို့','badge-returned']};
-const PAGES=[['dashboard','🏠','ပင်မ','ပင်မစာမျက်နှာ'],['sales','🛒','အရောင်း','အရောင်း & COD စာရင်း'],['products','📦','ပစ္စည်း','ပစ္စည်း & လက်ကျန်'],['customers','👥','ဝယ်သူ','ဝယ်ယူသူများ'],['expenses','💸','စရိတ်','အသုံးစရိတ်'],['settings','⚙️','ဆက်တင်','ဆက်တင်']];
+const PAGES=[['dashboard','🏠','ပင်မ','ပင်မစာမျက်နှာ'],['sales','🛒','အရောင်း','အရောင်း & COD စာရင်း'],['products','📦','ပစ္စည်း','ပစ္စည်း & လက်ကျန်'],['customers','👥','ဝယ်သူ','ဝယ်ယူသူများ'],['expenses','💸','စရိတ်','အသုံးစရိတ်'],['others','💼','တခြား','တခြားဝင်ငွေ · အကြွေး · Kpay'],['settings','⚙️','ဆက်တင်','ဆက်တင်']];
 
 function toast(msg,type='success'){const t=document.createElement('div');t.className='toast-item '+type;t.textContent=msg;$('toastContainer').appendChild(t);setTimeout(()=>t.remove(),2800);}
 let fs=null,auth=null,root=null,unsubs=[],busy=false;
-const COLS=['products','orders','expenses'];
+const COLS=['products','orders','expenses','others'];
 const ref=(c,id)=>root.collection(c).doc(id);
 const fail=m=>{const e=new Error(m);e.user=true;throw e;};
 async function run(task,done){
@@ -1084,7 +1095,7 @@ function listen(){
     apply();stale[key]=snap.metadata.fromCache;
     if(!snap.metadata.fromCache)ready.add(key);
     $('netBar').classList.toggle('show',Object.values(stale).some(Boolean));
-    if(ready.size===4){$('gate').hidden=true;render();}
+    if(ready.size===1+COLS.length){$('gate').hidden=true;render();}
   };
   const opt={includeMetadataChanges:true};
   unsubs.push(root.onSnapshot(opt,d=>got('shop',d,()=>{const x=d.data()||{};db.shop=Object.assign(blank().shop,x.shop);db.seq=x.seq||0;}),bad));
@@ -1139,6 +1150,18 @@ function render(){
   const ins=db.products.filter(p=>p.stock>0);
   $('stockKpis').innerHTML=kpi('လက်ကျန်ရှိ ပစ္စည်း',ins.length+' မျိုး','orange',sum(ins,p=>p.stock)+' ခု')+kpi('ဝယ်ဈေး တန်ဖိုး Total',money(sum(ins,p=>p.cost*p.stock)),'green','လက်ကျန်ရှိတာသာ')+kpi('ရောင်းဈေး တန်ဖိုး Total',money(sum(ins,p=>p.price*p.stock)),'amber','လက်ကျန်ရှိတာသာ');
   $('expKpis').innerHTML=kpi('ဒီလ အသုံးစရိတ် Total',money(spentMon),'rose')+kpi('အားလုံး Total',money(spent),'rose',db.expenses.length+' ခု');
+  const OT=['တခြားဝင်ငွေ','အကြွေး ရရန်','အကြွေး ပေးရန်','Kpay ငွေ'],isD=x=>x.type.startsWith('အကြွေး');
+  const left=x=>isD(x)?(x.done?0:Math.max(0,x.amount-(x.paid||0))):x.amount;
+  const ot=t=>sum(db.others.filter(x=>x.type===t),left);
+  $('othKpis').innerHTML=kpi('တခြားဝင်ငွေ Total',money(ot(OT[0])),'green')+kpi('အကြွေး ရရန် (မပြီးသေး)',money(ot(OT[1])),'amber')+kpi('အကြွေး ပေးရန် (မပြီးသေး)',money(ot(OT[2])),'rose')+kpi('Kpay ငွေ Total',money(ot(OT[3])),'orange');
+  $('othTabs').innerHTML=[['all','အားလုံး'],...OT.map((t,i)=>[i,t])].map(([k,l])=>`<button type="button" class="pill-btn ${oFilter===k?'active':''}" onclick="setOF(${typeof k==='number'?k:"'all'"})">${l}</button>`).join('');
+  const ol=[...db.others].reverse().filter(x=>oFilter==='all'||x.type===OT[oFilter]);
+  const otot=sum(ol,left),dbt=oFilter===1||oFilter===2;
+  $('othList').innerHTML=table(['ရက်စွဲ','အမျိုးအစား','အမည် / အကြောင်းအရာ','ငွေပမာဏ','ဆပ်ပြီး / ကျန်','အခြေအနေ',''],ol.map(x=>{
+    const hist=(x.payments||[]).length?`<br><small>${x.payments.map(p=>esc(p.date)+' '+money(p.amount)).join(' · ')}</small>`:'';
+    const st=isD(x)?(x.done?'✅ ဆပ်ပြီး':x.paid?'🔸 တစ်စိတ်တစ်ပိုင်း':'⏳ မဆပ်ရသေး'):'-';
+    const pay=isD(x)?money(x.paid||0)+'<br><small>ကျန် '+money(left(x))+'</small>':'-';
+    return `<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.name)}${hist}</td><td>${money(x.amount)}</td><td>${pay}</td><td>${st}</td><td>${isD(x)&&!x.done?btn('ဆပ်ငွေ',`payOther('${x.id}')`,'btn-green')+' ':''}${btn('ဖျက်',`removeItem('others','${x.id}')`,'btn-rose')}</td></tr>`;}),'စာရင်း မရှိသေးပါ',oFilter==='all'?null:dbt?{col:4,label:'ကျန်ငွေ Total',value:money(otot)}:{col:3,label:'Total',value:money(otot)});
   $('badgePendingCod').textContent=pend.length;
   $('lowStock').innerHTML=table(['ပစ္စည်း','လက်ကျန်'],db.products.filter(p=>p.stock<=3).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td></tr>`),'လက်ကျန်နည်းသော ပစ္စည်း မရှိပါ');
   renderOrders();
@@ -1154,16 +1177,22 @@ function monthStats(key){
   const paid=db.orders.filter(o=>o.status==='paid'&&String(o.paidDate||o.date).startsWith(key));
   const income=paid.reduce((t,o)=>t+total(o),0);
   const spent=db.expenses.filter(e=>String(e.date).startsWith(key)).reduce((t,e)=>t+e.amount,0);
-  return {income,spent,net:income-spent,count:paid.length};
+  const owe=db.others.filter(x=>x.type==='အကြွေး ပေးရန်');
+  const borrowed=owe.filter(x=>String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
+  const repaid=owe.reduce((t,x)=>t+(x.payments||[]).filter(p=>String(p.date).startsWith(key)).reduce((u,p)=>u+p.amount,0),0);
+  const other=db.others.filter(x=>x.type==='တခြားဝင်ငွေ'&&String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
+  const kpay=db.others.filter(x=>x.type==='Kpay ငွေ'&&String(x.date).startsWith(key)).reduce((t,x)=>t+x.amount,0);
+  const net=income-spent,debt=borrowed-repaid;
+  return {income,spent,net,debt,other,kpay,total:net+other+kpay+debt,count:paid.length};
 }
 function renderHero(){
   const d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+monthOffset);
   const m=monthStats(d.toISOString().slice(0,7));
   const names=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
   $('hero').innerHTML=`<div class="hero-nav"><button type="button" aria-label="ယခင်လ" onclick="moveMonth(-1)">‹</button><span>📅 ${names[d.getUTCMonth()]} ${d.getUTCFullYear()}</span><button type="button" aria-label="နောက်လ" onclick="moveMonth(1)" ${monthOffset>=0?'disabled':''}>›</button></div>
-  <div class="hero-label">တစ်လစာ အမြတ် (ဝင်ငွေ − အသုံးစရိတ်)</div><div class="hero-value">${money(m.net)}</div>
-  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div></div>
-  <div class="hero-note">${m.net<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
+  <div class="hero-label">တစ်လစာ Total (ဝင်ငွေ − စရိတ် + တခြားဝင်ငွေ + Kpay ငွေ + အကြွေးယူငွေ − ဆပ်ငွေ)</div><div class="hero-value">${money(m.total)}</div>
+  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div><div style="grid-column:1/-1;text-align:center">📈 ဒီလ အမြတ် (ဝင်ငွေ − အသုံးစရိတ်)<b style="font-size:22px">${money(m.net)}</b></div></div>
+  <div class="hero-note">💼 တခြားဝင်ငွေ ${money(m.other)} · 📱 Kpay ${money(m.kpay)} · 🏦 အကြွေး (ယူ − ဆပ်) ${money(m.debt)}<br>${m.total<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
 }
 function moveMonth(n){monthOffset=Math.min(0,monthOffset+n);renderHero();}
 function renderOrders(){
@@ -1228,6 +1257,28 @@ function setStatus(id,st){
   if(st==='returned'&&!confirm('ပြန်ပို့အဖြစ် သတ်မှတ်ပြီး လက်ကျန် ပြန်ပေါင်းမလား?'))return;
   return changeOrder(id,st,false);
 }
+let oFilter='all';
+function setOF(k){oFilter=k;render();}
+async function saveOther(e){
+  e.preventDefault();
+  const x={id:uid(),createdAt:Date.now(),date:$('xDate').value,type:$('xType').value,name:$('xName').value.trim(),amount:num('xAmount'),done:false};
+  if(!x.name||!(x.amount>0))return toast('အမည်နှင့် ငွေပမာဏ ဖြည့်ပါ','error');
+  if(await run(()=>tx(async t=>{t.set(ref('others',x.id),x);}),'သိမ်းပြီးပါပြီ')){$('otherForm').reset();$('xDate').value=today();}
+}
+async function payOther(id){
+  const x=db.others.find(x=>x.id===id);if(!x)return;
+  const rem=Math.max(0,x.amount-(x.paid||0));
+  const v=prompt('ဆပ်ငွေ ပမာဏ ထည့်ပါ (ကျန်ငွေ '+money(rem)+')',rem);
+  if(v===null)return;
+  const n=Math.round(Number(String(v).replace(/,/g,'')));
+  if(!(n>0))return toast('ပမာဏ မှန်အောင် ထည့်ပါ','error');
+  if(n>rem)return toast('ကျန်ငွေ '+money(rem)+' ထက် မကျော်ရပါ','error');
+  run(()=>tx(async t=>{
+    const d=(await t.get(ref('others',id))).data();if(!d)fail('စာရင်း မတွေ့ပါ');
+    const paid=(d.paid||0)+n;if(paid>d.amount)fail('ကျန်ငွေထက် ကျော်နေပါသည်');
+    t.update(ref('others',id),{paid,payments:[...(d.payments||[]),{date:today(),amount:n}],done:paid>=d.amount,doneDate:paid>=d.amount?today():''});
+  }),'ဆပ်ငွေ မှတ်ပြီးပါပြီ');
+}
 function removeItem(list,id){
   if(!confirm('ဖျက်မှာ သေချာပါသလား?'))return;
   return list==='orders'?changeOrder(id,null,true):run(()=>tx(async t=>{t.delete(ref(list,id));}));
@@ -1274,14 +1325,14 @@ function exportData(){
   if(window.AndroidApp)return AndroidApp.saveBackup(name,text);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();
 }
-const valid=d=>d&&d.shop&&COLS.every(c=>Array.isArray(d[c])&&d[c].every(x=>x&&typeof x.id==='string'&&x.id&&!x.id.includes('/')));
+const valid=d=>d&&d.shop&&COLS.every(c=>(d[c]===undefined&&c==='others')||Array.isArray(d[c])&&d[c].every(x=>x&&typeof x.id==='string'&&x.id&&!x.id.includes('/')));
 async function upload(d){
   if(!valid(d))return toast('Backup ဖိုင် မမှန်ပါ','error');
   if(!confirm('Online သို့ တင်မလား? ID တူသော data နှင့် ဆိုင်အချက်အလက်ကို အစားထိုးပါမည်။'))return;
   await run(async()=>{
     // confirms the server is reachable before batching
     await tx(async t=>{const x=(await t.get(root)).data()||{};t.set(root,{shop:d.shop,seq:Math.max(x.seq||0,d.seq||0)},{merge:true});});
-    const all=COLS.flatMap(c=>d[c].map((x,i)=>[c,{createdAt:i+1,...x}]));
+    const all=COLS.flatMap(c=>(d[c]||[]).map((x,i)=>[c,{createdAt:i+1,...x}]));
     for(let i=0;i<all.length;i+=20){const b=fs.batch();all.slice(i,i+20).forEach(([c,x])=>b.set(ref(c,x.id),x));await b.commit();}
   },'Online သို့ တင်ပြီးပါပြီ');
 }
@@ -1294,7 +1345,7 @@ function localData(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){
 function uploadLocal(){upload(localData());}
 $('sideNav').innerHTML=PAGES.map(([k,i,,l],n)=>`<button type="button" class="nav-btn ${n?'':'active'}" data-page="${k}" onclick="switchPage('${k}')"><span>${i} ${esc(l)}</span>${k==='sales'?'<span class="nav-badge" id="badgePendingCod">0</span>':''}</button>`).join('');
 $('bottomNav').innerHTML=PAGES.map(([k,i,s],n)=>`<button type="button" class="bnav-btn ${n?'':'active'}" data-page="${k}" onclick="switchPage('${k}')"><span class="b-icon">${i}</span>${s}</button>`).join('');
-$('eDate').value=today();
+$('eDate').value=today();$('xDate').value=today();
 $('uploadLocal').hidden=!localData();
 const TOWNS=["Ahlone · အလုံ", "Kamayut · ကမာရွတ်", "Kyimyindaing · ကြည့်မြင်တိုင်", "Kyauktada · ကျောက်တံတား", "Kawhmu · ကော့မှူး", "Coco Island · ကိုကိုးကျွန်း", "Khayan · ခရမ်း", "Seikgyikanaungto · ဆိပ်ကြီးခနောင်တို", "Dala · ဒလ", "Dagon Myothit · ဒဂုံမြို့သစ်", "Dagon · ဒဂုံ", "Bahan · ဗဟန်း", "Pazundaung · ပုဇွန်တောင်", "Pabedan · ပန်းဘဲတန်း", "Mingaladon · မင်္ဂလာဒုံ", "Mayangone · မရမ်းကုန်း", "North Okkalapa · မြောက်ဥက္ကလာပ", "South Okkalapa · တောင်ဥက္ကလာပ", "Tamwe · တာမွေ", "Thingangyun · သင်္ဃန်းကျွန်း", "Thaketa · သာကေတ", "Thanlyin · သန်လျင်", "Twante · တွံတေး", "Shwepyithar · ရွှေပြည်သာ", "Hlaing · လှိုင်", "Hlaingthaya · လှိုင်သာယာ", "Lanmadaw · လမ်းမတော်", "Latha · လသာ", "Hlegu · လှည်းကူး", "Insein · အင်းစိန်", "Dagon Seikkan · ဒဂုံဆိပ်ကမ်း", "Kungyangon · ကွမ်းခြံကုန်း", "Kyauktan · ကျောက်တန်း", "Dawbon · ဒေါပုံ", "Haingtharyar · ဟိုင်းသာယာ", "Hmawbi · မှော်ဘီ", "Yankin · ရန်ကင်း", "Botahtaung · ဗိုလ်တထောင်", "Seikkan · ဆိပ်ကမ်း", "Htantabin · ထန်းတပင်", "Mandalay · မန္တလေး", "Amarapura · အမရပူရ", "Chanayethazan · ချမ်းအေးသာစံ", "Chanmyathazi · ချမ်းမြသာစည်", "Maha Aungmye · မဟာအောင်မြေ", "Patheingyi · ပုသိမ်ကြီး", "Aungmyaythazan · အောင်မြေသာစံ", "Pyawbwe · ပျော်ဘွယ်", "Yamethin · ရမည်းသင်း", "Pyin Oo Lwin · ပြင်ဦးလွင်", "Singu · စဉ့်ကူး", "Mogok · မိုးကုတ်", "Thazi · သာစည်", "Taungtha · တောင်သာ", "Natogyi · နွားထိုးကြီး", "Kyaukpadaung · ကျောက်ပန်းတောင်း", "Meiktila · မိတ္ထီလာ", "Mahlaing · မလှိုင်", "Myingyan · မြင်းခြံ", "Nyaung-U · ညောင်ဦး", "Wundwin · ဝမ်းတွင်း", "Tada-U · တံတားဦး", "Kyaukse · ကျောက်ဆည်", "Madaya · မတ္တရာ", "Myittha · မြစ်သား", "Inndaw · အင်းတော်", "Pyinmana · ပျဉ်းမနား", "Lewe · လယ်ဝေး", "Dekkhinathiri · ဒက္ခိဏသီရိ", "Pobbathiri · ပုဗ္ဗသီရိ", "Ottarathiri · ဥတ္တရသီရိ", "Zabuthiri · ဇမ္ဗူသီရိ", "Zeyarthiri · ဇေယျာသီရိ", "Tatkon · တပ်ကုန်း", "Bago · ပဲခူး", "Taungoo · တောင်ငူ", "Pyay · ပြည်", "Nyaunglebin · ညောင်လေးပင်", "Tharrawaddy · သာယာဝတီ", "Shwegyin · ရွှေကျင်", "Phyu · ဖြူးမြို့", "Zalun · ဇလွန်", "Letpadan · လက်ပံတန်း", "Kyopinkauk · ကြို့ပင်ကောက်", "Thonze · သုံးခွ", "Paungde · ပေါင်းတည်", "Okshitpin · ဥသျှစ်ပင်", "Kyauktaga · ကျောက်တံခါး", "Nattalin · နတ်တလင်း", "Yedashe · ရေတာရှည်", "Minhla · မင်းလှ", "Kawkareik · ကော့ကရိတ်", "Oktwin · အုတ်ဖိုး", "Taungup · တောင်ကုတ်", "Waw · ဝေါ", "Dawei · ထားဝယ်", "Magway · မကွေး", "Chauk · ချောက်", "Yenangyaung · ရေနံချောင်း", "Minbu · မင်းဘူး", "Ngape · ငဖဲ", "Pakokku · ပခုက္ကူ", "Pauk · ပေါက်", "Seikphyu · ဆိပ်ဖြူ", "Gangaw · ဂန့်ဂေါ", "Yesagyo · ရေစကြိုင်", "Thayet · သရက်", "Aunglan · အောင်လံ", "Taungdwingyi · တောင်တွင်းကြီး", "Salin · စလင်း", "Mindon · မင်းတုန်း", "Saw · ဆောင်ရှင်", "Pwintphyu · ပွင့်ဖြူ", "Sagaing · စစ်ကိုင်း", "Monywa · မုံရွာ", "Shwebo · ရွှေဘို", "Kale · ကလေး", "Kalewa · ကလေးဝ", "Kanbalu · ကန့်ဘလူ", "Katha · ကသာ", "Banmauk · ဗန်းမောက်", "Wetlet · ဝက်လက်", "Tamu · တမူး", "Mawlaik · မော်လိုက်", "Chaung-U · ချောင်းဦး", "Salingyi · ဆားလင်းကြီး", "Yinmabin · ယင်းမာပင်", "Pale · ပုလဲ", "Homalin · ဟုမ္မလင်း", "Khamti · ခန္တီး", "Leshi · လေရှီး", "Kawlin · ကောလင်း", "Myinmu · မြင်းမူ", "Pinlebu · ပင်လည်ဘူး", "Wuntho · ဝန်းသို", "Kengtung · ကျိုင်းတုံ", "Myeik · မြိတ်", "Kawthoung · ကော့သောင်း", "Bokpyin · ဘုတ်ပြင်း", "Yebyu · ရေဖြူ", "Palaw · ပုလောမြို့", "Kyunsu · ကျွန်းစု", "Tanintharyi · တနင်္သာရီ", "Launglon · လောင်းလုံး", "Paung · ပေါင်", "Thayetchaung · သရက်ချောင်း", "Waungkha · ဝေါင်ခါ", "Mawlamyine · မော်လမြိုင်", "Thaton · သထုံ", "Mudon · မုဒုံ", "Kyaikto · ကျိုက်ထို", "Ye · ရေးမြို့", "Kyaikmaraw · ကျိုက်မရော", "Bilin · ဘီးလင်း", "Thanbyuzayat · သံဖြူဇရပ်", "Chaungzon · ချောင်းဆုံ", "Inma · အင်းမ", "Hpa-An · ဘားအံ", "Myawaddy · မြဝတီ", "Kyainseikgyi · ကြာအင်းဆိပ်ကြီး", "Hlaingbwe · လှိုင်းဘွဲ့", "Hpapun · ဖာပွန်", "Saw Kayin · ဆော့", "Loikaw · လွိုင်ကော်", "Demoso · ဒီးမော့ဆို", "Hpruso · ဖရူဆို", "Shadaw · ရှားတော", "Bawlakhe · ဘော်လခဲ", "Mese · မယ်စဲ့", "Pekon · ဖယ်ခုံ", "Hakha · ဟားခါး", "Falam · ဖလမ်း", "Tedim · တီးတိန်", "Thantlang · ထန်တလန်", "Matupi · မတူပီ", "Mindat · မင်းတပ်", "Kanpetlet · ကန်ပက်လက်", "Falam alt · ဖာလမ်", "Tonzang · တွန်းဇန်", "Rezua · ရေဇွာ", "Myitkyina · မြစ်ကြီးနား", "Bhamo · ဗန်းမော်", "Putao · ပူတာအို", "Sawbo · ဆော့ဘော်", "Hpakant · ဖားကန့်", "Mohnyin · မိုးညှင်း", "Mogaung · မိုးကောင်း", "Chipwi · ချီဖွေ", "Mansi · မံစီ", "Waingmaw · ဝိုင်းမော်", "Tanai · တနိုင်း", "Sumprabum · ဆွမ်ပရာဘွမ်", "Nawngmun · နောင်မွန်း", "Taunggyi · တောင်ကြီး", "Lashio · လားရှိုး", "Kutkai · ကွတ်ခိုင်", "Muse · မူဆယ်", "Namhkam · နမ့်ခမ်း", "Momeik · မိုးမိတ်", "Kalaw · ကလော", "Inlay · အင်းလေး", "Nyaungshwe · ညောင်ရွှေ", "Kyaukme · ကျောက်မဲ", "Hsipaw · သီပေါ", "Laukkai · လောက်ကိုင်", "Pinlaung · ပင်လောင်း", "Hopong · ဟိုပုံး", "Namsang · နမ့်စန်", "Yatsauk · ရပ်စောက်", "Mongsat · မိုင်းဆတ်", "Tachileik · တာချီလိတ်", "Mongpyin · မိုင်းပျဉ်း", "Banlan · ဘန်းလန်း", "Kokang · ကိုးကန့်", "Mongnai · မိုးနဲ", "Pangsang · ပန်ဆန်း", "Hopang · ဟိုပန်", "Mongyai · မိုင်းရယ်", "Linkhe · လင်းခေး", "Mawkmai · မောက်မယ်", "Loilen · လွိုင်လင်", "Sittwe · စစ်တွေ", "Mrauk-U · မြောက်ဦး", "Kyaukphyu · ကျောက်ဖြူ", "Thandwe · သံတွဲ", "Minbya · မင်းပြား", "Ramree · ရမ်းဗြဲ", "Manaung · မာန်အောင်", "Ann · အမ်း", "Buthidaung · ဘူးသီးတောင်", "Maungdaw · မောင်တော", "Ponnagyun · ပုဏ္ဏားကျွန်း", "Pauktaw · ပေါက်တော", "Rathedaung · ရသေ့တောင်", "Kyauktaw · ကျောက်တော်", "Myebon · မြေပုံ", "Kyaukphyu alt · ကျိုက်ဖြူ", "Gwa · ဂွ", "Pathein · ပုသိမ်", "Bogale · ဘိုကလေး", "Maubin · မအူပင်", "Hinthada · ဟင်္သာတ", "Pyapon · ဖျာပုံ", "Kyonpyaw · ကျုံပျော်", "Labutta · လပွတ္တာ", "Nyaungdon · ညောင်တုန်း", "Kyangin · ကြံခင်း", "Einme · အိမ်မဲ", "Myaungmya · မြောင်းမြ", "Wakema · ဝါးခယ်မ", "Daydaye · ဒေးဒရဲ", "Kangyidaunt · ကန်ကြီးထောင့်", "Ngaputaw · ငပုတော", "Yekyi · ရေကြည်", "Kyaiklat · ကျိုက်လတ်", "Pantanaw · ပန်းတနော်", "Shwegu · ရွှေကူ", "Momauk · မိုးမောက်", "Machanbaw · မချမ်းဘော", "Injangyang · အင်ဂျန်းယန်", "Khaunglanhpu · ခေါင်လန်ဖူး", "Hsawlaw · ဆော့လော်", "Mingin · မင်းကင်း", "Tantse · တန့်ဆည်", "Kani · ကနီ", "Paunglaung · ပေါင်းလောင်း", "Depayin · ဒီပဲယင်း", "Budalin · ဘုတလင်", "Ye-U · ရေဦး", "Khin-U · ခင်ဦး", "Myaung · မြောင်", "Lahe · လဟယ်", "Nanyun · နန်းယွန်း", "Sibar · ဆီးဘာ", "Pindaya · ပင်းတယ", "Mongpan · မိုင်းပန်", "Mongkaing · မိုင်းကိုင်", "Mongyang · မိုင်းယန်း", "Mongpyat · မိုင်းဖြတ်", "Mongyawng · မိုင်းယောင်း", "Kunhing · ကုန်းဟိန်း", "Namtu · နမ့်တူ", "Mantong · မန်တုံ", "Mongshu · မိုင်းရှူး", "Nammatu · နမ္မတူ", "Nawnghkio · နောင်ချို", "Hsihseng · ဆီဆိုင်", "Mongla · မိုင်းလား", "Kengla · ကျိုင်းလပ်", "Hopon · ဟိုပုန်း", "Tangyan · တန့်ယန်း", "Mongkhet · မိုင်းခတ်", "Daik-U · ဒိုက်ဦး", "Zigon · ဇီးကုန်း", "Lemyethna · လေးမျက်နှာ", "Kyaukkyi · ကျောက်ကြီး", "Moenyo · မိုးညို", "Sinbaungwe · ဆင်ပေါင်ဝဲ", "Mingalar Taungnyunt · မင်္ဂလာတောင်ညွန့်", "Dagon Myothit North · ဒဂုံမြို့သစ်(မြောက်ပိုင်း)", "Dagon Myothit South · ဒဂုံမြို့သစ်(တောင်ပိုင်း)", "Dagon Myothit East · ဒဂုံမြို့သစ်(အရှေ့ပိုင်း)", "Dagon Myothit Seikkan · ဒဂုံမြို့သစ်(ဆိပ်ကမ်း)", "Byaing · ဗျိုင်း"];
 const TOWN_EN={"အလုံ": "Ahlone", "ကမာရွတ်": "Kamayut", "ကြည့်မြင်တိုင်": "Kyimyindaing", "ကျောက်တံတား": "Kyauktada", "ကော့မှူး": "Kawhmu", "ကိုကိုးကျွန်း": "Coco Island", "ခရမ်း": "Khayan", "ဆိပ်ကြီးခနောင်တို": "Seikkyi Kanaungto", "ဒလ": "Dala", "ဒဂုံမြို့သစ်": "Dagon Myothit", "ဒဂုံ": "Dagon", "ဗဟန်း": "Bahan", "ပုဇွန်တောင်": "Pazundaung", "ပန်းဘဲတန်း": "Pabedan", "မင်္ဂလာဒုံ": "Mingaladon", "မရမ်းကုန်း": "Mayangone", "မြောက်ဥက္ကလာပ": "North Okkalapa", "တောင်ဥက္ကလာပ": "South Okkalapa", "တာမွေ": "Tamwe", "သင်္ဃန်းကျွန်း": "Thingangyun", "သာကေတ": "Thaketa", "သန်လျင်": "Thanlyin", "တွံတေး": "Twante", "ရွှေပြည်သာ": "Shwepyithar", "လှိုင်": "Hlaing", "လှိုင်သာယာ": "Hlaingthaya", "လမ်းမတော်": "Lanmadaw", "လသာ": "Latha", "လှည်းကူး": "Hlegu", "အင်းစိန်": "Insein", "ဒဂုံဆိပ်ကမ်း": "Dagon Seikkan", "ကွမ်းခြံကုန်း": "Kungyangon", "ကျောက်တန်း": "Kyauktan", "ဒေါပုံ": "Dawbon", "ဟိုင်းသာယာ": "Hlaing Tharyar", "မှော်ဘီ": "Hmawbi", "ရန်ကင်း": "Yankin", "ဗိုလ်တထောင်": "Botahtaung", "ဆိပ်ကမ်း": "Seikkan", "ထန်းတပင်": "Htantabin", "မင်္ဂလာတောင်ညွန့်": "Mingalartaungnyunt", "ဒဂုံမြို့သစ်(မြောက်ပိုင်း)": "Dagon Myothit North", "ဒဂုံမြို့သစ်(တောင်ပိုင်း)": "Dagon Myothit South", "ဒဂုံမြို့သစ်(အရှေ့ပိုင်း)": "Dagon Myothit East", "ဒဂုံမြို့သစ်(ဆိပ်ကမ်း)": "Dagon Myothit Seikkan", "မန္တလေး": "Mandalay", "အမရပူရ": "Amarapura", "ချမ်းအေးသာစံ": "Chanayethazan", "ချမ်းမြသာစည်": "Chanmyathazi", "မဟာအောင်မြေ": "Maha Aungmye", "ပုသိမ်ကြီး": "Patheingyi", "အောင်မြေသာစံ": "Aungmyethazan", "ပျော်ဘွယ်": "Pyawbwe", "ရမည်းသင်း": "Yamethin", "ပြင်ဦးလွင်": "Pyin Oo Lwin", "စဉ့်ကူး": "Singu", "မိုးကုတ်": "Mogok", "သာစည်": "Thazi", "တောင်သာ": "Taungtha", "နွားထိုးကြီး": "Natogyi", "ကျောက်ပန်းတောင်း": "Kyaukpadaung", "မိတ္ထီလာ": "Meiktila", "မလှိုင်": "Mahlaing", "မြင်းခြံ": "Myingyan", "ညောင်ဦး": "Nyaung-U", "ဝမ်းတွင်း": "Wundwin", "တံတားဦး": "Tada-U", "ကျောက်ဆည်": "Kyaukse", "မတ္တရာ": "Madaya", "မြစ်သား": "Myittha", "ပျဉ်းမနား": "Pyinmana", "လယ်ဝေး": "Lewe", "ဒက္ခိဏသီရိ": "Dekkhinathiri", "ပုဗ္ဗသီရိ": "Pobbathiri", "ဥတ္တရသီရိ": "Ottarathiri", "ဇမ္ဗူသီရိ": "Zabuthiri", "ဇေယျာသီရိ": "Zeyathiri", "တပ်ကုန်း": "Tatkon", "ပဲခူး": "Bago", "တောင်ငူ": "Taungoo", "ပြည်": "Pyay", "ညောင်လေးပင်": "Nyaunglebin", "သာယာဝတီ": "Tharyarwady", "ရွှေကျင်": "Shwegyin", "ဖြူးမြို့": "Phyu", "လက်ပံတန်း": "Letpadan", "သုံးခွ": "Thonze", "ပေါင်းတည်": "Paungde", "ဒိုက်ဦး": "Daik-U", "ကျောက်တံခါး": "Kyauktaga", "နတ်တလင်း": "Nattalin", "ရေတာရှည်": "Yedashe", "မင်းလှ": "Minhla", "အုတ်ဖိုး": "Okpho", "ဇီးကုန်း": "Zigon", "ကျောက်ကြီး": "Kyaukkyi", "ဝေါ": "Waw", "မကွေး": "Magway", "ချောက်": "Chauk", "ရေနံချောင်း": "Yenangyaung", "မင်းဘူး": "Minbu", "ငဖဲ": "Ngape", "ပခုက္ကူ": "Pakokku", "ပေါက်": "Pauk", "ဆိပ်ဖြူ": "Seikphyu", "ဂန့်ဂေါ": "Gangaw", "ရေစကြိုင်": "Yesagyo", "သရက်": "Thayet", "အောင်လံ": "Aunglan", "တောင်တွင်းကြီး": "Taungdwingyi", "စလင်း": "Salin", "မင်းတုန်း": "Mindon", "စစ်ကိုင်း": "Sagaing", "မုံရွာ": "Monywa", "ရွှေဘို": "Shwebo", "ကလေး": "Kale", "ကလေးဝ": "Kalewa", "ကန့်ဘလူ": "Kanbalu", "ကသာ": "Katha", "ဗန်းမောက်": "Banmauk", "ဝက်လက်": "Wetlet", "တမူး": "Tamu", "မော်လိုက်": "Mawlaik", "ချောင်းဦး": "Chaung-U", "ဆားလင်းကြီး": "Salingyi", "ယင်းမာပင်": "Yinmabin", "ပုလဲ": "Pale", "ဟုမ္မလင်း": "Homalin", "ခန္တီး": "Khamti", "လေရှီး": "Lahe", "ကောလင်း": "Kawlin", "မြင်းမူ": "Myinmu", "ပင်လည်ဘူး": "Pinlebu", "ဝန်းသို": "Wuntho", "မင်းကင်း": "Mingin", "တန့်ဆည်": "Tantse", "ကနီ": "Kani", "ဒီပဲယင်း": "Depayin", "ဘုတလင်": "Budalin", "ရေဦး": "Ye-U", "ခင်ဦး": "Khin-U", "မြောင်": "Myaung", "နန်းယွန်း": "Nanyun", "ထားဝယ်": "Dawei", "မြိတ်": "Myeik", "ကော့သောင်း": "Kawthoung", "ဘုတ်ပြင်း": "Bokpyin", "ရေဖြူ": "Yebyu", "ပုလော": "Palaw", "ကျွန်းစု": "Kyunsu", "တနင်္သာရီ": "Tanintharyi", "လောင်းလုံး": "Launglon", "သရက်ချောင်း": "Thayetchaung", "မော်လမြိုင်": "Mawlamyine", "ပေါင်": "Paung", "သထုံ": "Thaton", "မုဒုံ": "Mudon", "ကျိုက်ထို": "Kyaikto", "ရေးမြို့": "Ye", "ကျိုက်မရော": "Kyaikmaraw", "ဘီးလင်း": "Bilin", "သံဖြူဇရပ်": "Thanbyuzayat", "ချောင်းဆုံ": "Chaungzon", "ဘားအံ": "Hpa-An", "မြဝတီ": "Myawaddy", "ကော့ကရိတ်": "Kawkareik", "ကြာအင်းဆိပ်ကြီး": "Kyainseikgyi", "လှိုင်းဘွဲ့": "Hlaingbwe", "ဖာပွန်": "Hpapun", "လွိုင်ကော်": "Loikaw", "ဒီးမော့ဆို": "Demoso", "ဖရူဆို": "Hpruso", "ရှားတော": "Shadaw", "ဘော်လခဲ": "Bawlakhe", "မယ်စဲ့": "Mese", "ဟားခါး": "Hakha", "ဖလမ်း": "Falam", "တီးတိန်": "Tedim", "တွန်းဇန်": "Tonzang", "ထန်တလန်": "Thantlang", "မတူပီ": "Matupi", "မင်းတပ်": "Mindat", "ကန်ပက်လက်": "Kanpetlet", "ရေဇွာ": "Rezua", "မြစ်ကြီးနား": "Myitkyina", "ဗန်းမော်": "Bhamo", "ပူတာအို": "Putao", "ဖားကန့်": "Hpakant", "မိုးညှင်း": "Mohnyin", "မိုးကောင်း": "Mogaung", "ချီဖွေ": "Chipwi", "မန်စီ": "Mansi", "ဝိုင်းမော်": "Waingmaw", "တနိုင်း": "Tanai", "ဆွမ်ပရာဘွမ်": "Sumprabum", "နောင်မွန်း": "Nogmung", "ရွှေကူ": "Shwegu", "မိုးမောက်": "Momauk", "မချမ်းဘော": "Machanbaw", "ခေါင်လန်ဖူး": "Khaunglanhpu", "ဆော့လော်": "Hsawlaw", "အင်ဂျန်းယန်": "Injangyang", "တောင်ကြီး": "Taunggyi", "လားရှိုး": "Lashio", "ကျိုင်းတုံ": "Kengtung", "ကွတ်ခိုင်": "Kutkai", "မူဆယ်": "Muse", "နမ့်ခမ်း": "Namhkam", "မိုးမိတ်": "Mongmit", "ကလော": "Kalaw", "အင်းလေး": "Inle", "ညောင်ရွှေ": "Nyaungshwe", "ကျောက်မဲ": "Kyaukme", "သီပေါ": "Hsipaw", "လောက်ကိုင်": "Laukkaing", "ပင်လောင်း": "Pinlaung", "ဟိုပုံး": "Hopong", "နမ့်စန်": "Namsang", "မိုင်းဆတ်": "Mongsat", "တာချီလိတ်": "Tachileik", "မိုင်းပျဉ်း": "Mongpyin", "ကိုးကန့်": "Konkyan", "ပန်ဆန်း": "Pangsang", "ဟိုပန်": "Hopang", "မိုင်းရယ်": "Mongyai", "လင်းခေး": "Linkhe", "မောက်မယ်": "Mawkmai", "လွိုင်လင်": "Loilen", "ပင်းတယ": "Pindaya", "မိုင်းပန်": "Mongpan", "မိုင်းကိုင်": "Mongkaing", "မိုင်းယန်း": "Mongyang", "မိုင်းဖြတ်": "Mongphyat", "ကုန်းဟိန်း": "Kunhing", "မန်တုံ": "Mantong", "မိုင်းရှူး": "Mongshu", "စစ်တွေ": "Sittwe", "မြောက်ဦး": "Mrauk-U", "ကျောက်ဖြူ": "Kyaukphyu", "သံတွဲ": "Thandwe", "မင်းပြား": "Minbya", "ရမ်းဗြဲ": "Ramree", "မာန်အောင်": "Manaung", "အမ်း": "Ann", "ဘူးသီးတောင်": "Buthidaung", "မောင်တော": "Maungdaw", "ပုဏ္ဏားကျွန်း": "Ponnagyun", "ပေါက်တော": "Pauktaw", "ရသေ့တောင်": "Rathedaung", "တောင်ကုတ်": "Toungup", "ကျောက်တော်": "Kyauktaw", "မြေပုံ": "Myebon", "ဂွ": "Gwa", "ပုသိမ်": "Pathein", "ဘိုကလေး": "Bogale", "မအူပင်": "Maubin", "ဟင်္သာတ": "Hinthada", "ဖျာပုံ": "Pyapon", "ကျုံပျော်": "Kyonpyaw", "လပွတ္တာ": "Labutta", "ညောင်တုန်း": "Nyaungdon", "ကြံခင်း": "Kyangin", "အိမ်မဲ": "Einme", "မြောင်းမြ": "Myaungmya", "ဝါးခယ်မ": "Wakema", "ဒေးဒရဲ": "Dedaye", "ကန်ကြီးထောင့်": "Kangyidaunt", "ငပုတော": "Ngaputaw", "ရေကြည်": "Yegyi", "ကျိုက်လတ်": "Kyaiklat", "ပန်းတနော်": "Pantanaw", "ဇလွန်": "Zalun"};
