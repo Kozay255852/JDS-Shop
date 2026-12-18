@@ -976,7 +976,7 @@ tr:hover td{background:#212836}
     <div class="form-group"><label>ငွေပမာဏ (ကျပ်)</label><input type="number" min="1" inputmode="numeric" class="form-control" id="eAmount" required></div>
   </div><button class="btn btn-primary" style="margin-top:12px">သိမ်းမည်</button></form></div>
   <div class="kpi-grid" id="expKpis"></div>
-  <div class="card"><div id="expenseList"></div></div>
+  <div class="card"><div class="filter-bar" id="expTabs"></div><div id="expenseList"></div></div>
 </section>
 
 <section class="page-section" id="page-others">
@@ -1156,7 +1156,10 @@ function render(){
   $('codPending').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ငွေပမာဏ'],[...pend].reverse().map(o=>`<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${money(total(o))}</td></tr>`),'COD ငွေမရသေးသော အော်ဒါ မရှိပါ',{col:3,label:'COD Total',value:money(codAll)});
   const ins=db.products.filter(p=>p.stock>0);
   $('stockKpis').innerHTML=kpi('လက်ကျန်ရှိ ပစ္စည်း',ins.length+' မျိုး','orange',sum(ins,p=>p.stock)+' ခု')+kpi('ဝယ်ဈေး တန်ဖိုး Total',money(sum(ins,p=>p.cost*p.stock)),'green','လက်ကျန်ရှိတာသာ')+kpi('ရောင်းဈေး တန်ဖိုး Total',money(sum(ins,p=>p.price*p.stock)),'amber','လက်ကျန်ရှိတာသာ');
-  $('expKpis').innerHTML=kpi('ဒီလ အသုံးစရိတ် Total',money(spentMon),'rose')+kpi('အားလုံး Total',money(spent),'rose',db.expenses.length+' ခု');
+  const REC=['ပစ္စည်းဝယ်','ပစ္စည်းဝယ် Delivery ခ'],isRec=e=>REC.includes(e.cat);
+  const inM=e=>String(e.date).startsWith(mk);
+  $('expKpis').innerHTML=kpi('ဒီလ အသုံးစရိတ် Total',money(spentMon),'rose')+kpi('ဒီလ ပြန်မရတဲ့ စရိတ်',money(sum(db.expenses.filter(e=>inM(e)&&!isRec(e)),e=>e.amount)),'rose','ဆီ၊ မုန့်၊ ဖုန်း၊ တန်ဆာခ …')+kpi('ဒီလ ပြန်ရနိုင်တဲ့ စရိတ်',money(sum(db.expenses.filter(e=>inM(e)&&isRec(e)),e=>e.amount)),'amber','ပစ္စည်းဝယ်၊ Delivery ခ')+kpi('အားလုံး Total',money(spent),'rose',db.expenses.length+' ခု');
+  $('expTabs').innerHTML=[['all','အားလုံး'],['non','ပြန်မရတဲ့'],['rec','ပြန်ရနိုင်တဲ့']].map(([k,l])=>`<button type="button" class="pill-btn ${eFilter===k?'active':''}" onclick="setEF('${k}')">${l}</button>`).join('');
   const OT=['တခြားဝင်ငွေ','အကြွေး ရရန်','အကြွေး ပေးရန်','Kpay ငွေ'],isD=x=>x.type.startsWith('အကြွေး');
   const left=x=>isD(x)?(x.done?0:Math.max(0,x.amount-(x.paid||0))):x.amount;
   const ot=t=>sum(db.others.filter(x=>x.type===t),left);
@@ -1181,7 +1184,8 @@ function render(){
   const cust=new Map();
   db.orders.forEach(o=>{const k=o.phone||o.name;const c=cust.get(k)||{name:o.name,phone:o.phone,address:o.address,n:0,sum:0};c.n++;if(o.status!=='returned')c.sum+=total(o);cust.set(k,c);});
   $('customerList').innerHTML=table(['အမည်','ဖုန်း','လိပ်စာ','အော်ဒါ','တန်ဖိုး'],[...cust.values()].map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td><td>${c.n}</td><td>${money(c.sum)}</td></tr>`),'ဝယ်ယူသူ မရှိသေးပါ');
-  $('expenseList').innerHTML=table(['ရက်စွဲ','အမျိုးအစား','မှတ်ချက်','ငွေပမာဏ',''],[...db.expenses].reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat||'')}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td>${btn('ဖျက်',`removeItem('expenses','${e.id}')`,'btn-rose')}</td></tr>`),'အသုံးစရိတ် မရှိသေးပါ',{col:3,label:'Total',value:money(spent)});
+  const exl=[...db.expenses].reverse().filter(e=>eFilter==='all'||(eFilter==='rec')===isRec(e));
+  $('expenseList').innerHTML=table(['ရက်စွဲ','အမျိုးအစား','မှတ်ချက်','ငွေပမာဏ',''],exl.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat||'')}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td>${btn('ဖျက်',`removeItem('expenses','${e.id}')`,'btn-rose')}</td></tr>`),'အသုံးစရိတ် မရှိသေးပါ',{col:3,label:eFilter==='non'?'ပြန်မရတဲ့ Total':eFilter==='rec'?'ပြန်ရနိုင်တဲ့ Total':'Total',value:money(sum(exl,e=>e.amount))});
   refreshTowns();$('sName').value=s.name;$('sCity').value=s.city;$('sPhone').value=s.phone;
 }
 
@@ -1269,7 +1273,8 @@ function setStatus(id,st){
   if(st==='returned'&&!confirm('ပြန်ပို့အဖြစ် သတ်မှတ်ပြီး လက်ကျန် ပြန်ပေါင်းမလား?'))return;
   return changeOrder(id,st,false);
 }
-let oFilter='all';
+let oFilter='all',eFilter='all';
+function setEF(k){eFilter=k;render();}
 function setOF(k){oFilter=k;render();}
 async function saveOther(e){
   e.preventDefault();
