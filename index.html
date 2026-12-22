@@ -1126,6 +1126,7 @@ function logout(){auth.signOut();}
 function switchPage(p){document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.id==='page-'+p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0);}
 function openModal(id){$(id).classList.add('open');}
 function closeModal(id){$(id).classList.remove('open');}
+const profitOf=o=>o.items.reduce((s,i)=>s+i.qty*(i.price-(i.cost||0)),0)-(o.discount||0);
 const subtotal=o=>o.items.reduce((s,i)=>s+i.qty*i.price,0);
 const total=o=>subtotal(o)+o.fee-o.discount;
 const empty=t=>`<div class="empty-state">${t}</div>`;
@@ -1149,10 +1150,11 @@ function render(){
   const kpi=(l,v,c,n='')=>`<div class="kpi-card ${c}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-note">${n}</div></div>`;
   const mk=today().slice(0,7),live=db.orders.filter(o=>o.status!=='returned');
   const dayTot=sum(live.filter(o=>o.date===today()),total),monTot=sum(live.filter(o=>String(o.date).startsWith(mk)),total);
+  const mo=live.filter(o=>String(o.date).startsWith(mk));
   const codAll=sum(pend,total),codMon=sum(pend.filter(o=>String(o.date).startsWith(mk)),total);
   const spentMon=sum(db.expenses.filter(e=>String(e.date).startsWith(mk)),e=>e.amount);
   $('kpis').innerHTML=kpi('ယနေ့ အရောင်း Total',money(dayTot),'orange','ပြန်ပို့ မပါ')+kpi('ဒီလ အရောင်း Total',money(monTot),'green','ပြန်ပို့ မပါ')+kpi('COD ရရန်ကျန် Total',money(codAll),'amber',pend.length+' စောင်')+kpi('ဒီလ အသုံးစရိတ်',money(spentMon),'rose');
-  $('salesKpis').innerHTML=kpi('ယနေ့ အရောင်း Total',money(dayTot),'orange')+kpi('ဒီလ အရောင်း Total',money(monTot),'green')+kpi('COD Total (ငွေမရသေး)',money(codAll),'amber',pend.length+' စောင်')+kpi('ဒီလ COD ငွေမရသေး',money(codMon),'amber');
+  $('salesKpis').innerHTML=kpi('ယနေ့ အရောင်း Total',money(dayTot),'orange')+kpi('ဒီလ အရောင်း Total',money(monTot),'green')+kpi('COD Total (ငွေမရသေး)',money(codAll),'amber',pend.length+' စောင်')+kpi('ဒီလ COD ငွေမရသေး',money(codMon),'amber')+kpi('ဒီလ အမြတ် Total',money(sum(mo,profitOf)),'green','ငွေရပြီး '+money(sum(mo.filter(o=>o.status==='paid'),profitOf))+' · မရသေး '+money(sum(mo.filter(o=>o.status==='pending'),profitOf)));
   $('codPending').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ငွေပမာဏ'],[...pend].reverse().map(o=>`<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${money(total(o))}</td></tr>`),'COD ငွေမရသေးသော အော်ဒါ မရှိပါ',{col:3,label:'COD Total',value:money(codAll)});
   const ins=db.products.filter(p=>p.stock>0);
   $('stockKpis').innerHTML=kpi('လက်ကျန်ရှိ ပစ္စည်း',ins.length+' မျိုး','orange',sum(ins,p=>p.stock)+' ခု')+kpi('ဝယ်ဈေး တန်ဖိုး Total',money(sum(ins,p=>p.cost*p.stock)),'green','လက်ကျန်ရှိတာသာ')+kpi('ရောင်းဈေး တန်ဖိုး Total',money(sum(ins,p=>p.price*p.stock)),'amber','လက်ကျန်ရှိတာသာ');
