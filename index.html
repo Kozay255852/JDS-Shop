@@ -1133,7 +1133,7 @@ const empty=t=>`<div class="empty-state">${t}</div>`;
 const table=(heads,rows,none,foot)=>{
   if(!rows.length)return empty(none);
   const n=heads.length;
-  const tf=foot?`<tfoot><tr style="font-weight:700"><td colspan="${foot.col+1}" style="text-align:right">${foot.label}</td><td>${foot.value}</td>${n-foot.col-1>0?`<td colspan="${n-foot.col-1}"></td>`:''}</tr></tfoot>`:'';
+  const tf=foot?`<tfoot><tr style="font-weight:700"><td colspan="${foot.col+1}" style="text-align:right">${foot.label}</td><td>${foot.value}</td>${foot.v2!==undefined?`<td>${foot.v2}</td>`:''}${n-foot.col-1-(foot.v2!==undefined?1:0)>0?`<td colspan="${n-foot.col-1-(foot.v2!==undefined?1:0)}"></td>`:''}</tr></tfoot>`:'';
   return `<div class="table-wrap"><table><thead><tr><th>စဉ်</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>r.replace('<tr>',`<tr><td>${i+1}</td>`)).join('')}</tbody>${tf}</table></div>`;
 };
 const btn=(label,fn,cls='btn-outline')=>`<button type="button" class="btn btn-sm ${cls}" onclick="${fn}">${label}</button>`;
@@ -1172,8 +1172,8 @@ function render(){
   $('othList').innerHTML=table(['ရက်စွဲ','အမျိုးအစား','အမည် / အကြောင်းအရာ','ငွေပမာဏ','ဆပ်ပြီး / ကျန်','အခြေအနေ',''],ol.map(x=>{
   const cd=$('cDate').value||today();
   const dS=db.orders.filter(o=>o.date===cd&&o.status!=='returned'),dR=db.orders.filter(o=>o.status==='paid'&&(o.paidDate||o.date)===cd);
-  $('cashKpis').innerHTML=kpi('အရောင်း Total',money(sum(dS,total)),'orange',dS.length+' စောင်')+kpi('COD ငွေရ Total',money(sum(dR,total)),'green',dR.length+' စောင်');
-  $('cashSales').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ပို့ဆောင်ပုံ','ငွေပမာဏ','အခြေအနေ'],dS.map(o=>`<tr><td>${esc(o.no)}</td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${esc(o.delivery)}</td><td>${money(total(o))}</td><td>${STATUS[o.status][0]}</td></tr>`),'ဒီရက် အရောင်း မရှိပါ',{col:4,label:'အရောင်း Total',value:money(sum(dS,total))});
+  $('cashKpis').innerHTML=kpi('အရောင်း Total',money(sum(dS,total)),'orange',dS.length+' စောင်')+kpi('အမြတ် Total',money(sum(dS,profitOf)),'green','ငွေရပြီး '+money(sum(dS.filter(o=>o.status==='paid'),profitOf))+' · မရသေး '+money(sum(dS.filter(o=>o.status==='pending'),profitOf)))+kpi('COD ငွေရ Total',money(sum(dR,total)),'green',dR.length+' စောင်');
+  $('cashSales').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ပို့ဆောင်ပုံ','ငွေပမာဏ','အမြတ်','အခြေအနေ'],dS.map(o=>`<tr><td>${esc(o.no)}</td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${esc(o.delivery)}</td><td>${money(total(o))}</td><td>${money(profitOf(o))}</td><td>${STATUS[o.status][0]}</td></tr>`),'ဒီရက် အရောင်း မရှိပါ',{col:4,label:'Total',value:money(sum(dS,total)),v2:money(sum(dS,profitOf))});
   $('cashRecv').innerHTML=table(['ဘောက်ချာ','ဝယ်သူ','မြို့','ငွေပမာဏ'],dR.map(o=>`<tr><td>${esc(o.no)}<br><small>${esc(o.date)}</small></td><td>${esc(o.name)}<br><small>${esc(o.phone)}</small></td><td>${esc(o.town||'')}</td><td>${money(total(o))}</td></tr>`),'ဒီရက် ငွေရတာ မရှိပါ',{col:3,label:'COD ငွေရ Total',value:money(sum(dR,total))});
     const hist=(x.payments||[]).length?`<br><small>${x.payments.map(p=>esc(p.date)+' '+money(p.amount)).join(' · ')}</small>`:'';
     const st=isD(x)?(x.done?'✅ ဆပ်ပြီး':x.paid?'🔸 တစ်စိတ်တစ်ပိုင်း':'⏳ မဆပ်ရသေး'):'-';
