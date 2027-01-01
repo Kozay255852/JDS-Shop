@@ -1223,8 +1223,8 @@ function renderHero(){
   const key=d.toISOString().slice(0,7),m=monthStats(key),ob=openingBal(key);
   const names=['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
   $('hero').innerHTML=`<div class="hero-nav"><button type="button" aria-label="ယခင်လ" onclick="moveMonth(-1)">‹</button><span>📅 ${names[d.getUTCMonth()]} ${d.getUTCFullYear()}</span><button type="button" aria-label="နောက်လ" onclick="moveMonth(1)" ${monthOffset>=0?'disabled':''}>›</button></div>
-  <div class="hero-label">တစ်လစာ Total (ဝင်ငွေ − စရိတ် + တခြားဝင်ငွေ + အကြွေးယူငွေ − ဆပ်ငွေ)</div><div class="hero-value">${money(m.total)}</div>
-  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div><div>🔁 အရင်လ လက်ကျန်ငွေ<b>${money(ob)}</b></div><div>🏁 လက်ကျန်ငွေ စုစုပေါင်း<b>${money(ob+m.total)}</b></div><div style="grid-column:1/-1;text-align:center">📈 ဒီလ အမြတ် (ပစ္စည်းရောင်းအမြတ်)<b style="font-size:22px">${money(m.profit)}</b></div></div>
+  <div class="hero-label">Total (အရင်လ လက်ကျန် + ဝင်ငွေ − စရိတ် + တခြားဝင်ငွေ + အကြွေးယူငွေ − ဆပ်ငွေ)</div><div class="hero-value">${money(ob+m.total)}</div>
+  <div class="hero-split"><div>💰 ငွေရပြီး ဝင်ငွေ<b>${money(m.income)}</b></div><div>💸 အသုံးစရိတ်<b>${money(m.spent)}</b></div><div>🔁 အရင်လ လက်ကျန်ငွေ<b>${money(ob)}</b></div><div>📅 ဒီလ သီးသန့် Total<b>${money(m.total)}</b></div><div style="grid-column:1/-1;text-align:center">📈 ဒီလ အမြတ် (ပစ္စည်းရောင်းအမြတ်)<b style="font-size:22px">${money(m.profit)}</b></div></div>
   <div class="hero-note">💼 တခြားဝင်ငွေ ${money(m.other)} · 🏦 အကြွေး (ယူ − ဆပ်) ${money(m.debt)}<br>${m.total<0?'⚠️ ဤလ အရှုံးပြနေပါသည် · ':''}ငွေရပြီး အော်ဒါ ${m.count} စောင် · ပို့ခ ပါ</div>`;
 }
 function moveMonth(n){monthOffset=Math.min(0,monthOffset+n);renderHero();}
